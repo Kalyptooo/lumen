@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-22T10:12:49.275Z",
+ "updatedAt": "2026-11-29T10:08:05.741Z",
  "days": [
   "2026-11-11",
   "2026-11-12",
@@ -59,16 +59,17 @@
   "2026-11-11-0531",
   "2026-11-12-1800",
   "2026-11-15-1108",
-  "2026-11-22-1108"
+  "2026-11-22-1108",
+  "2026-11-29-1107"
  ],
  "lastDate": "2026-12-20",
  "reportsHandledUntil": null,
  "lastRun": {
-  "batch": "2026-11-22-1108",
-  "at": "2026-11-22T10:08:23.733Z",
-  "added": 35,
+  "batch": "2026-11-29-1107",
+  "at": "2026-11-29T10:07:56.700Z",
+  "added": 0,
   "lastDate": "2026-12-20",
-  "newsDate": "2026-11-22",
-  "notes": "Webzugriff frei. Admin-Vorgaben nicht lesbar (404), Standardgewichte. Keine offenen Fehlermeldungen. 35 Fakten für 14.–20.12. ergänzt, Aktuell mit 4 Meldungen (ORF.at, geöffnet). Keine Primärquelle für Recht gefunden, Bezirksgerichte via ORF."
+  "newsDate": null,
+  "notes": ""
  }
 }
