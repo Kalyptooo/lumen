@@ -1589,6 +1589,9 @@ details.more { border-top: .5px solid var(--line); }
     const from = L.addDays(today(), -29);
     next.activeDays = Object.keys(S.ls.days).filter(function (d) { return d >= from; }).sort();
     next.startDate = settings().startDate || null;
+    // For the admin's Traffic tab: on which of these days a quiz was finished or practice was done.
+    next.quizDays = next.activeDays.filter(function (d) { return S.ls.days[d].quizDone; });
+    next.practiceDays = next.activeDays.filter(function (d) { return S.ls.days[d].practiced; });
     next.answered = Object.keys(S.ls.states).reduce(function (n, id) { const st = S.ls.states[id]; return n + (st.correct || 0) + (st.wrong || 0); }, 0);
     next.dueCount = refreshIds().length;
     publishFriend();
@@ -1777,15 +1780,15 @@ details.more { border-top: .5px solid var(--line); }
     Object.keys(S.ls.days).forEach(function (d) { if (d < first) first = d; });
     writePriv('settings', { startDate: first });
   }
-  let memberDone = false;
+  let memberAt = 0;
   function touchMember() {
-    // One small write per session: the admin page lists people from these documents.
-    if (memberDone || !S.authUser) return;
-    memberDone = true;
+    // A small write at most every half hour: the admin page shows from this who was online when.
+    if (!S.authUser || (Date.now() - memberAt < 30 * 60000)) return;
+    memberAt = Date.now();
     const u = S.authUser;
     S.db.doc('members/' + S.uid).set({
       email: u.email || '', name: u.displayName || '', lastSeen: today(), lastSeenAt: nowISO()
-    }, { merge: true }).catch(function () { memberDone = false; });
+    }, { merge: true }).catch(function () { memberAt = 0; });
     if (settings().push === true) refreshPush();
     if (C.forwardReports) C.forwardReports().catch(function () { /* only admins may forward */ });
   }
@@ -3834,7 +3837,7 @@ details.more { border-top: .5px solid var(--line); }
     if (sig !== S.sig) { S.sig = sig; scheduleRender(); }
   }
   setInterval(clock, 20000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) clock(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); if (S.db && S.uid && S.phase === 'ready') touchMember(); } });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   if (window.LumenTouch) window.LumenTouch.equip(document);

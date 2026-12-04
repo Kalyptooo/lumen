@@ -226,7 +226,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
   const AREA_NAME = {};
   AREAS.forEach(function (a) { AREA_NAME[a[0]] = a[1]; });
   const DEFAULT_TIMES = { morgen: '07:00', mittag: '12:00', abend: '18:00' };
-  const TABS = [['overview', 'Übersicht'], ['people', 'Personen'], ['families', 'Familien'], ['money', 'Einnahmen'], ['facts', 'Fakten'], ['reports', 'Meldungen'], ['settings', 'Einstellungen'], ['system', 'System']];
+  const TABS = [['overview', 'Übersicht'], ['traffic', 'Traffic'], ['people', 'Personen'], ['families', 'Familien'], ['money', 'Einnahmen'], ['facts', 'Fakten'], ['reports', 'Meldungen'], ['settings', 'Einstellungen'], ['system', 'System']];
   const B = window.LumenBilling;
   const S = {
     phase: 'boot', user: null, tab: 'overview', access: null, pub: null, members: {}, digests: {}, manifest: null,
@@ -671,6 +671,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       return { uid: uid, name: m.name || d.name || '', email: m.email || '', lastSeen: m.lastSeen || d.lastDay || '', streak: d.streak || 0,
         learned: d.seenCount || 0, answered: d.answered || 0, pct: total ? Math.round(100 * right / total) : null, reports: (d.reports || []).length,
         known: (d.knownIds || []).length, due: d.dueCount || 0, start: d.startDate || '', active: d.activeDays || [],
+        seenAt: m.lastSeenAt || '', quizDays: d.quizDays || [], practiceDays: d.practiceDays || [],
         admin: S.access.adminEmails.indexOf(email) !== -1, invited: B.usable(billState(uid)) };
     });
   }
@@ -730,7 +731,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
     if (!ready) S.menu = false;
     if (S.menu) {
       const closeMenu = function () { S.menu = false; render(); };
-      const GROUPS = [['', ['overview']], ['Menschen und Geld', ['people', 'families', 'money']], ['Inhalt', ['facts', 'reports']], ['Technik', ['settings', 'system']]];
+      const GROUPS = [['', ['overview', 'traffic']], ['Menschen und Geld', ['people', 'families', 'money']], ['Inhalt', ['facts', 'reports']], ['Technik', ['settings', 'system']]];
       add(root, [h('div', { class: 'menuscrim', onclick: closeMenu }),
         h('nav', { class: 'menu' + (S.menuNew ? ' opening' : ''), 'aria-label': 'Bereiche' },
           GROUPS.map(function (g) {
@@ -750,7 +751,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
     if (S.phase === 'denied') { root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Kein Admin-Zugang' }), h('p', { class: 'muted', text: 'Dieses Konto ist kein Admin.' }), h('a', { href: './', text: 'Zur Lernseite' }))); return; }
     if (S.phase === 'error') { root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Die Daten sind gerade nicht erreichbar' }), btn('Erneut versuchen', 'primary', load))); return; }
     if (S.phase !== 'ready') { root.appendChild(h('p', { class: 'muted', text: 'Lädt …' })); return; }
-    const view = { overview: overview, people: people, families: familiesTab, money: money, settings: settingsTab, facts: facts, reports: reports, system: systemTab }[S.tab];
+    const view = { overview: overview, traffic: traffic, people: people, families: familiesTab, money: money, settings: settingsTab, facts: facts, reports: reports, system: systemTab }[S.tab];
     add(root, view());
     const modal = S.tab === 'people' && S.sel ? personModal(S.sel) : null;
     add(root, modal);
@@ -769,6 +770,60 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       h('p', { class: 'hint', text: 'Dasselbe Konto wie auf der Lernseite. Ein Konto anlegen oder das Passwort zurücksetzen geht dort.' }));
   }
   function kpi(value, label) { return h('div', { class: 'kpi' }, h('b', { text: String(value) }), h('span', { text: label })); }
+
+  /* ---------- Traffic: who was online when, who learns and practises ---------- */
+  function traffic() {
+    const t = todayVienna(), y = addDays(t, -1), week = addDays(t, -6);
+    const rows = personRows().sort(function (a, b) { return String(b.seenAt || b.lastSeen).localeCompare(String(a.seenAt || a.lastSeen)); });
+    const days = [];
+    for (let i = 13; i >= 0; i -= 1) days.push(addDays(t, -i));
+    const since = function (list, from) { return list.filter(function (d) { return d >= from; }).length; };
+    const time = function (r) { return r.seenAt ? new Date(r.seenAt).toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit' }) : ''; };
+    const groups = [
+      ['Heute online', function (r) { return r.lastSeen >= t; }],
+      ['Gestern online', function (r) { return r.lastSeen === y; }],
+      ['In den letzten 7 Tagen', function (r) { return r.lastSeen >= week && r.lastSeen < y; }],
+      ['Inaktiv seit über einer Woche', function (r) { return r.lastSeen && r.lastSeen < week; }],
+      ['Noch nie da', function (r) { return !r.lastSeen; }]
+    ].map(function (g) { return [g[0], rows.filter(g[1])]; });
+    const count = function (test) { return rows.filter(test).length; };
+    const row = function (r) {
+      const done = [];
+      if (r.active.indexOf(t) !== -1) done.push('gelernt');
+      if (r.quizDays.indexOf(t) !== -1) done.push('Quiz');
+      if (r.practiceDays.indexOf(t) !== -1) done.push('geübt');
+      const open = function () { S.tab = 'people'; S.sel = r.uid; S.billForm = null; setHash(); render(); window.scrollTo(0, 0); };
+      return h('tr', {},
+        h('td', {}, btn(r.name || r.email || 'Ohne Namen', 'secondary small', open)),
+        h('td', { text: r.lastSeen ? (r.lastSeen >= t ? 'Heute ' + time(r) : r.lastSeen === y ? 'Gestern ' + time(r) : fmtDay(r.lastSeen)) : '–' }),
+        h('td', { text: done.join(', ') || '–' }),
+        h('td', {}, h('span', { style: 'display:inline-flex;gap:3px', title: 'Letzte 14 Tage, rechts ist heute', 'aria-label': since(r.active, days[0]) + ' von 14 Tagen aktiv' }, days.map(function (d) {
+          return h('i', { style: 'display:block;width:7px;height:16px;border-radius:2px;background:' + (r.active.indexOf(d) !== -1 ? '#34c759' : 'rgba(128,128,128,.28)') });
+        }))),
+        h('td', { class: 'num', text: since(r.active, week) + ' / ' + r.active.length }),
+        h('td', { class: 'num', text: since(r.quizDays, week) + ' / ' + since(r.practiceDays, week) }),
+        h('td', { class: 'num', text: r.streak ? String(r.streak) : '–' }),
+        h('td', { class: 'num', text: String(r.learned) }),
+        h('td', { class: 'num', text: r.answered + (r.pct === null ? '' : ' (' + r.pct + ' %)') }));
+    };
+    const head = ['Name', 'Zuletzt online', 'Heute gemacht', '14 Tage', 'Aktive Tage 7 / 30', 'Quiz / Üben (7 Tage)', 'Serie', 'Gelernt', 'Antworten (richtig)'];
+    return [
+      h('div', { class: 'kpis' },
+        kpi(count(function (r) { return r.lastSeen >= t; }), 'heute online'),
+        kpi(count(function (r) { return r.lastSeen === y; }), 'zuletzt gestern'),
+        kpi(count(function (r) { return r.lastSeen >= week; }), 'aktiv in 7 Tagen'),
+        kpi(count(function (r) { return !r.lastSeen || r.lastSeen < week; }), 'inaktiv'),
+        kpi(count(function (r) { return r.practiceDays.some(function (d) { return d >= week; }); }), 'haben geübt (7 Tage)'),
+        kpi(rows.length, 'Personen gesamt')),
+      groups.filter(function (g) { return g[1].length; }).map(function (g) {
+        return [h('h2', { class: 'section-title', text: g[0] + ' (' + g[1].length + ')' }),
+          h('div', { class: 'card' }, h('div', { class: 'tablewrap' }, h('table', {},
+            h('thead', {}, h('tr', {}, head.map(function (x) { return h('th', { text: x }); }))),
+            h('tbody', {}, g[1].map(row)))))];
+      }),
+      h('p', { class: 'hint', text: 'Stand beim Laden der Seite. „Online“ heißt: Lumen war geöffnet. „Aktive Tage“ sind Tage, an denen etwas gelernt wurde (höchstens die letzten 30). Quiz und Üben werden erst gezählt, wenn die Person Lumen in der neuen Version geöffnet hat.' })
+    ];
+  }
 
   function overview() {
     const rows = personRows(), t = todayVienna(), week = addDays(t, -6);
