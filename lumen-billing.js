@@ -16,6 +16,25 @@
   const TRIAL_DAYS = 3;
   const LATE_AFTER = 14; // second reminder this many days after the payday
   const WARN_DAYS = 3;   // the app warns this many days before the payday
+  /* Prices per month: one person pays PRICE; in a family every further member pays FAMILY_EXTRA; at most FAMILY_MAX people. */
+  const PRICE = 7, FAMILY_EXTRA = 5, FAMILY_MAX = 6;
+  const familyTotal = function (n) { return n > 0 ? PRICE + (Math.min(n, FAMILY_MAX) - 1) * FAMILY_EXTRA : 0; };
+  /* Codes for families and friend circles. Knowing the code is the permission, so it is long and random.
+     No 0/O, 1/I/L, so it can be read out loud. */
+  const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  function makeCode(random) {
+    let out = '';
+    if (!random && root.crypto && root.crypto.getRandomValues) {
+      const buf = root.crypto.getRandomValues(new Uint32Array(8));
+      for (let i = 0; i < 8; i += 1) out += ALPHABET[buf[i] % ALPHABET.length];
+    } else for (let i = 0; i < 8; i += 1) out += ALPHABET[Math.floor((random || Math.random)() * ALPHABET.length)];
+    return out;
+  }
+  function normCode(v) {
+    const c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return c.length === 8 && c.split('').every(function (x) { return ALPHABET.indexOf(x) !== -1; }) ? c : '';
+  }
+  const showCode = function (c) { return String(c).slice(0, 4) + '-' + String(c).slice(4); };
   const pad = function (n) { return String(n).padStart(2, '0'); };
   const isDate = function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); };
 
@@ -72,7 +91,7 @@
       const days = Math.max(1, Math.ceil(a.hoursLeft / 24));
       return { level: a.hoursLeft <= 24 ? 'warn' : 'info',
         text: (a.hoursLeft <= 24 ? 'Deine Gratis-Zeit endet ' + (a.hoursLeft <= 12 ? 'heute' : 'morgen') + '.' : 'Gratis-Zeit: noch ' + days + ' Tage.') +
-          ' Danach meldest du dich beim Admin, um weiterzumachen.' };
+          ' Danach ' + euro(PRICE) + ' im Monat: melde dich beim Admin.' };
     }
     if (a.state === 'open' && a.due && a.dueIn !== null && a.dueIn <= WARN_DAYS) {
       const what = a.amount ? euro(a.amount) : 'deinen Beitrag';
@@ -191,6 +210,7 @@
 
   const api = { TRIAL_DAYS: TRIAL_DAYS, LATE_AFTER: LATE_AFTER, WARN_DAYS: WARN_DAYS, ms: ms, addDays: addDays, daysBetween: daysBetween,
     nextMonth: nextMonth, access: access, usable: usable, banner: banner, reminders: reminders, afterPayment: afterPayment,
+    PRICE: PRICE, FAMILY_EXTRA: FAMILY_EXTRA, FAMILY_MAX: FAMILY_MAX, familyTotal: familyTotal, makeCode: makeCode, normCode: normCode, showCode: showCode,
     reference: reference, euro: euro, longDate: longDate, viennaDay: viennaDay, paymentsOf: paymentsOf, withPayment: withPayment, lateBy: lateBy, stats: stats };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.LumenBilling = api;

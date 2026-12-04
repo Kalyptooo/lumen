@@ -1361,7 +1361,7 @@ details.more { border-top: .5px solid var(--line); }
 
   const S = {
     phase: 'boot', stale: false, tab: 'today', now: new Date(), sig: '',
-    db: null, authUser: null, uid: null, manifest: null, pub: {}, friends: null,
+    db: null, authUser: null, uid: null, manifest: null, pub: {}, circles: {}, family: null,
     form: { mode: 'login', name: '', email: '', password: '', error: '', info: '', busy: false },
     server: {}, priv: {}, exists: {}, queues: {}, ls: { states: {}, days: {} },
     seen: { priv: false, win: false }, fresh: { priv: false, win: false }, dead: {}, unsub: {}, loadTimer: 0,
@@ -1955,7 +1955,9 @@ details.more { border-top: .5px solid var(--line); }
       cfg.showBank && cfg.iban ? h('div', { class: 'section billbox' }, h('p', { class: 'label', text: 'Überweisung' }),
         row('An', cfg.holder), row('IBAN', cfg.iban), row('Betrag', amount),
         row('Verwendungszweck', B.reference(u && u.displayName, u && u.email))) : null,
+      h('p', { class: 'text', text: 'Preis: ' + B.euro(B.PRICE) + ' im Monat. In der Familie zahlt jede weitere Person nur ' + B.euro(B.FAMILY_EXTRA) + '.' }),
       h('p', { class: 'hint', text: 'Dein Lernstand bleibt gespeichert. Sobald du freigeschaltet bist, geht es genau dort weiter.' }),
+      btn('Familie anlegen oder beitreten', 'secondary', openFamilySheet),
       btn('Erneut prüfen', 'primary', function () { location.reload(); }),
       btn('Abmelden', 'link', signOut),
       btn('Konto löschen', 'link', openDeleteAccount));
@@ -2882,7 +2884,7 @@ details.more { border-top: .5px solid var(--line); }
         list: [row(IX.today, 'Heute', 'Die Fakten des Tages und die Wiederholung.'),
           row(IX.news, 'Aktuell', 'Unter „Heute“: die wichtigsten Nachrichten der Woche.'),
           row(IX.archive, 'Archiv', 'Alles, was du gelesen hast, mit Suche.'),
-          row(ICON.person, 'Du', 'Deine Statistik, Freunde und Einstellungen.')],
+          row(ICON.person, 'Du', 'Deine Statistik, Freunde, Familie und Einstellungen.')],
         hint: 'Jeden Sonntag kommen neue Fakten dazu. Wischen nach links oder rechts wechselt den Tab.' },
       { art: 'logo', title: 'Los geht’s',
         text: 'Deine ersten Fakten warten schon unter „Heute“.',
@@ -3055,30 +3057,85 @@ details.more { border-top: .5px solid var(--line); }
     return { monday: monday, week: week, sure: sure, learned: L.learnedCount(states), streak: L.streak(S.ls.days, t) };
   }
   let friendTimer = 0;
+  const circleCodes = function () { return (Array.isArray(settings().circles) ? settings().circles : []).filter(B.normCode); };
+  const myCard = function () {
+    const w = weekStats();
+    return { name: firstName(), streak: w.streak, week: w.week, weekOf: w.monday, learned: w.learned, sure: w.sure, updatedAt: nowISO() };
+  };
   function publishFriend() {
-    // Only people who switched friends mode on appear for the others; a small summary, no single facts.
-    if (settings().friends !== true || !S.db || !S.uid) return;
+    // Only the people in your own circles see this small summary, no single facts.
+    if (!S.db || !S.uid || !circleCodes().length) return;
     clearTimeout(friendTimer);
     friendTimer = setTimeout(function () {
-      const w = weekStats();
-      S.db.doc('friends/' + S.uid).set({
-        name: firstName(),
-        streak: w.streak, week: w.week, weekOf: w.monday, learned: w.learned, sure: w.sure, updatedAt: nowISO()
-      }).catch(function () {});
+      const card = myCard();
+      circleCodes().forEach(function (code) { S.db.doc('circles/' + code + '/people/' + S.uid).set(card).catch(function () {}); });
     }, 1500);
   }
-  function setFriends(on, redraw) {
-    writePriv('settings', { friends: on });
-    if (on) { publishFriend(); loadFriends(redraw); }
-    else { S.friends = null; S.db.doc('friends/' + S.uid).delete().catch(function () {}); if (redraw) redraw(); }
+  const groupError = function (e) {
+    toast(e && e.code === 'permission-denied' ? 'Das ist gerade noch nicht freigeschaltet. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Bist du online?');
+  };
+  let groupBusy = false;
+  async function groupAction(fn, redraw) {
+    if (groupBusy) return;
+    groupBusy = true;
+    try { await fn(); } catch (e) { groupError(e); }
+    groupBusy = false;
+    if (redraw) redraw();
   }
-  let friendsLoading = false;
-  function loadFriends(redraw) {
-    if (friendsLoading) return;
-    friendsLoading = true;
-    S.db.collection('friends').get().then(function (snap) {
-      S.friends = snap.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); });
-    }).catch(function () { S.friends = []; }).then(function () { friendsLoading = false; if (redraw) redraw(); });
+  function shareCode(what, code) {
+    const text = 'Komm in ' + what + ' bei Lumen. Code: ' + B.showCode(code) + '\n' + location.origin + location.pathname;
+    if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Einladung kopiert.'); }, function () { toast(B.showCode(code)); });
+    else toast(B.showCode(code));
+  }
+  function codeForm(key, label, button, run) {
+    const input = h('input', { id: key, type: 'text', maxlength: '9', placeholder: 'ABCD-EFGH', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false' });
+    const go = function () {
+      const code = B.normCode(input.value);
+      if (!code) { toast('Der Code hat 8 Zeichen, zum Beispiel ABCD-EFGH.'); return; }
+      run(code);
+    };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    return h('div', { class: 'stack' }, h('label', { class: 'field' }, h('span', { text: label }), input), btn(button, 'secondary', go));
+  }
+  const loadingCircles = {};
+  function loadCircle(code, redraw) {
+    if (loadingCircles[code]) return;
+    loadingCircles[code] = true;
+    Promise.all([S.db.doc('circles/' + code).get(), S.db.collection('circles/' + code + '/people').get()]).then(function (got) {
+      S.circles[code] = { gone: !got[0].exists, name: got[0].exists ? got[0].data().name : '', owner: got[0].exists ? got[0].data().owner : '',
+        people: got[1].docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }) };
+    }).catch(function () { S.circles[code] = { error: true, people: [] }; }).then(function () { loadingCircles[code] = false; if (redraw) redraw(); });
+  }
+  function joinCircle(code, redraw) {
+    return groupAction(async function () {
+      if (circleCodes().indexOf(code) !== -1) { toast('Da bist du schon dabei.'); return; }
+      if (circleCodes().length >= 5) { toast('Mehr als 5 Runden gehen nicht.'); return; }
+      const snap = await S.db.doc('circles/' + code).get();
+      if (!snap.exists) { toast('Diesen Code gibt es nicht.'); return; }
+      await S.db.doc('circles/' + code + '/people/' + S.uid).set(myCard());
+      writePriv('settings', { circles: circleCodes().concat([code]) });
+      delete S.circles[code];
+      toast('Du bist dabei.');
+    }, redraw);
+  }
+  function createCircle(name, redraw) {
+    return groupAction(async function () {
+      if (circleCodes().length >= 5) { toast('Mehr als 5 Runden gehen nicht.'); return; }
+      const code = B.makeCode();
+      await S.db.doc('circles/' + code).set({ name: name || 'Meine Runde', owner: S.uid, createdAt: nowISO() });
+      await S.db.doc('circles/' + code + '/people/' + S.uid).set(myCard());
+      writePriv('settings', { circles: circleCodes().concat([code]) });
+      toast('Runde angelegt. Teile jetzt den Code.');
+    }, redraw);
+  }
+  function leaveCircle(code, redraw) {
+    if (!window.confirm('Diese Runde verlassen?')) return;
+    groupAction(async function () {
+      await S.db.doc('circles/' + code + '/people/' + S.uid).delete();
+      writePriv('settings', { circles: circleCodes().filter(function (c) { return c !== code; }) });
+      delete S.circles[code];
+    }, redraw);
   }
   const firstName = function () { return String((S.authUser && S.authUser.displayName) || '').trim().slice(0, 40); };
   function nameField(redraw) {
@@ -3097,22 +3154,20 @@ details.more { border-top: .5px solid var(--line); }
       if (redraw) redraw();
     }, function (e) { toast(C.message(e)); });
   }
-  function friendsView(redraw) {
-    if (settings().friends !== true) {
-      return h('div', { class: 'section' },
-        h('p', { class: 'lead', text: 'Im Freundesmodus siehst du, wie die anderen dabei sind, und sie sehen dich.' }),
-        h('p', { class: 'hint', text: 'Sichtbar sind nur dein Vorname, deine Serie und wie viele Fakten du diese Woche und insgesamt gelernt hast. Keine Antworten, keine einzelnen Fakten. Du kannst ihn jederzeit wieder ausschalten.' }),
-        btn('Freundesmodus einschalten', 'primary', function () { setFriends(true, redraw); }));
+  function circleCard(code, redraw) {
+    const c = S.circles[code];
+    if (!c) { loadCircle(code, redraw); return h('p', { class: 'hint', text: 'Lädt …' }); }
+    if (c.error || c.gone) {
+      return h('div', { class: 'section' }, h('p', { class: 'hint', text: c.gone ? 'Diese Runde gibt es nicht mehr.' : 'Diese Runde ist gerade nicht erreichbar.' }),
+        btn('Entfernen', 'link', function () { leaveCircle(code, redraw); }));
     }
-    if (!S.friends) { loadFriends(redraw); return h('p', { class: 'hint', text: 'Lädt …' }); }
     const w = weekStats();
-    const list = S.friends.filter(function (f) { return f.uid === S.uid || f.weekOf === w.monday || f.learned; })
-      .map(function (f) { return f.uid === S.uid ? Object.assign({}, f, { week: w.week, learned: w.learned, streak: w.streak }) : Object.assign({}, f, { week: f.weekOf === w.monday ? f.week : 0 }); })
+    const list = c.people.filter(function (f) { return f.uid !== S.uid; })
+      .map(function (f) { return Object.assign({}, f, { week: f.weekOf === w.monday ? f.week : 0 }); })
+      .concat([{ uid: S.uid, week: w.week, learned: w.learned, streak: w.streak }])
       .sort(function (a, b) { return (b.week - a.week) || (b.learned - a.learned); });
-    if (!list.some(function (f) { return f.uid === S.uid; })) list.push({ uid: S.uid, name: 'Du', week: w.week, learned: w.learned, streak: w.streak });
     const total = list.reduce(function (n, f) { return n + (f.week || 0); }, 0);
-    return h('div', { class: 'section' },
-      firstName() ? null : h('div', { class: 'stack' }, h('p', { class: 'hint', text: 'Damit dich die anderen erkennen, trag deinen Vornamen ein.' }), nameField(redraw)),
+    return h('div', { class: 'section' }, h('h3', { text: c.name }),
       h('div', { class: 'weekline' }, h('b', { text: 'Gemeinsam diese Woche' }), h('span', { text: total + (total === 1 ? ' Fakt' : ' Fakten') + ' gelernt von ' + list.length + (list.length === 1 ? ' Person' : ' Personen') })),
       h('div', { class: 'friends' }, list.map(function (f, i) {
         return h('div', { class: 'friend' + (f.uid === S.uid ? ' me' : '') },
@@ -3121,8 +3176,109 @@ details.more { border-top: .5px solid var(--line); }
             h('small', { text: (f.streak ? f.streak + (f.streak === 1 ? ' Tag' : ' Tage') + ' in Folge · ' : '') + (f.learned || 0) + ' gelernt' })),
           h('b', { text: String(f.week || 0) }));
       })),
-      h('p', { class: 'hint', text: 'Die Zahl rechts: Fakten diese Woche (ab Montag).' }),
-      btn('Freundesmodus ausschalten', 'link', function () { setFriends(false, redraw); }));
+      h('p', { class: 'hint', text: 'Einladungscode: ' + B.showCode(code) }),
+      btn('Freunde einladen', 'primary', function () { shareCode('meine Lern-Runde', code); }),
+      btn('Runde verlassen', 'link', function () { leaveCircle(code, redraw); }));
+  }
+  function friendsView(redraw) {
+    const codes = circleCodes();
+    const name = h('input', { id: 'circleName', type: 'text', maxlength: '30', placeholder: 'Zum Beispiel: WG, Büro, Klasse' });
+    return [
+      h('div', { class: 'section' },
+        h('p', { class: 'lead', text: 'In einer Runde seht ihr euch gegenseitig: Wer hat diese Woche wie viel gelernt?' }),
+        h('p', { class: 'hint', text: 'Nur wer in deiner Runde ist, sieht deinen Vornamen, deine Serie und die Anzahl gelernter Fakten. Keine Antworten, keine einzelnen Fakten.' }),
+        firstName() ? null : h('div', { class: 'stack' }, h('p', { class: 'hint', text: 'Damit dich die anderen erkennen, trag deinen Vornamen ein.' }), nameField(redraw)))
+    ].concat(codes.map(function (c) { return circleCard(c, redraw); })).concat([
+      h('div', { class: 'section' }, codeForm('circleCode', 'Code von Freunden', 'Runde beitreten', function (c) { joinCircle(c, redraw); })),
+      h('div', { class: 'section' }, h('label', { class: 'field' }, h('span', { text: 'Neue Runde' }), name),
+        btn('Runde anlegen', 'secondary', function () { createCircle(name.value.trim().slice(0, 30), redraw); }))
+    ]);
+  }
+  /* ---------- Familie: gemeinsam bezahlen ---------- */
+  let familyLoading = false;
+  function loadFamily(redraw) {
+    if (familyLoading) return;
+    const code = B.normCode(settings().family);
+    familyLoading = true;
+    S.db.doc('families/' + code).get().then(function (s) {
+      const d = s.exists ? s.data() : null;
+      S.family = d && (d.members || []).indexOf(S.uid) !== -1 ? Object.assign({ code: code }, d) : { code: code, gone: true };
+    }).catch(function () { S.family = { code: code, error: true }; }).then(function () { familyLoading = false; if (redraw) redraw(); });
+  }
+  const familyEntry = function () { return { name: firstName(), email: (S.authUser && S.authUser.email) || '' }; };
+  function createFamily(redraw) {
+    groupAction(async function () {
+      const code = B.makeCode(), people = {};
+      people[S.uid] = familyEntry();
+      const doc = { owner: S.uid, members: [S.uid], people: people, createdAt: nowISO() };
+      await S.db.doc('families/' + code).set(doc);
+      writePriv('settings', { family: code });
+      S.family = Object.assign({ code: code }, doc);
+    }, redraw);
+  }
+  function joinFamily(code, redraw) {
+    groupAction(async function () {
+      const ref = S.db.doc('families/' + code), s = await ref.get();
+      if (!s.exists) { toast('Diesen Code gibt es nicht.'); return; }
+      const d = s.data(), members = d.members || [];
+      if (members.indexOf(S.uid) === -1) {
+        if (members.length >= B.FAMILY_MAX) { toast('Diese Familie ist schon voll.'); return; }
+        const people = Object.assign({}, d.people);
+        people[S.uid] = familyEntry();
+        await ref.set(Object.assign({}, d, { members: members.concat([S.uid]), people: people }));
+      }
+      writePriv('settings', { family: code });
+      S.family = null;
+      toast('Du bist in der Familie.');
+    }, redraw);
+  }
+  function removeFromFamily(uid, redraw) {
+    const f = S.family, own = uid === S.uid;
+    const owner = f.owner === S.uid;
+    if (!window.confirm(own ? (owner ? 'Familie auflösen?' : 'Familie verlassen?') : 'Aus der Familie entfernen?')) return;
+    groupAction(async function () {
+      const ref = S.db.doc('families/' + f.code);
+      if (own && owner) await ref.delete();
+      else {
+        const s = await ref.get(), d = s.data(), people = Object.assign({}, d.people);
+        delete people[uid];
+        await ref.set(Object.assign({}, d, { members: d.members.filter(function (m) { return m !== uid; }), people: people }));
+      }
+      if (own) writePriv('settings', { family: '' });
+      S.family = null;
+    }, redraw);
+  }
+  function familyView(redraw) {
+    const price = h('div', { class: 'section' },
+      h('p', { class: 'lead', text: 'Zusammen lernen und gemeinsam bezahlen.' }),
+      h('p', { class: 'hint', text: 'Die erste Person zahlt ' + B.euro(B.PRICE) + ' im Monat, jede weitere nur ' + B.euro(B.FAMILY_EXTRA) + '. Höchstens ' + B.FAMILY_MAX + ' Personen. Wer die Familie anlegt, überweist den Gesamtbetrag.' }));
+    const code = B.normCode(settings().family);
+    if (!code) {
+      return [price, h('div', { class: 'section' }, codeForm('familyCode', 'Code deiner Familie', 'Familie beitreten', function (c) { joinFamily(c, redraw); })),
+        h('div', { class: 'section' }, btn('Neue Familie anlegen', 'primary', function () { createFamily(redraw); }))];
+    }
+    const f = S.family && S.family.code === code ? S.family : null;
+    if (!f) { loadFamily(redraw); return [price, h('p', { class: 'hint', text: 'Lädt …' })]; }
+    if (f.gone || f.error) {
+      return [price, h('div', { class: 'section' }, h('p', { class: 'hint', text: f.gone ? 'Du bist nicht mehr in dieser Familie.' : 'Die Familie ist gerade nicht erreichbar.' }),
+        f.gone ? btn('In Ordnung', 'secondary', function () { writePriv('settings', { family: '' }); S.family = null; redraw(); }) : btn('Erneut versuchen', 'secondary', function () { S.family = null; redraw(); }))];
+    }
+    const n = f.members.length, owner = f.owner === S.uid;
+    return [price,
+      h('div', { class: 'section' }, h('div', { class: 'weekline' }, h('b', { text: B.euro(B.familyTotal(n)) + ' im Monat' }), h('span', { text: n + ' von ' + B.FAMILY_MAX + ' Personen' })),
+        h('div', { class: 'friends' }, f.members.map(function (uid, i) {
+          const p = (f.people || {})[uid] || {};
+          return h('div', { class: 'friend' + (uid === S.uid ? ' me' : '') }, h('span', { class: 'rank', text: String(i + 1) }),
+            h('div', {}, h('strong', { text: uid === S.uid ? 'Du' : (p.name || p.email || 'Jemand') }), h('small', { text: uid === f.owner ? 'bezahlt für alle' : p.email || '' })),
+            owner && uid !== S.uid ? btn('Entfernen', 'link', function () { removeFromFamily(uid, redraw); }) : h('b', { text: B.euro(uid === f.owner ? B.PRICE : B.FAMILY_EXTRA) }));
+        }))),
+      h('div', { class: 'section' }, n < B.FAMILY_MAX ? h('p', { class: 'hint', text: 'Einladungscode: ' + B.showCode(code) }) : null,
+        n < B.FAMILY_MAX ? btn('Familie einladen', 'primary', function () { shareCode('unsere Familie', code); }) : null,
+        h('p', { class: 'hint', text: 'Freigeschaltet wird nach der Überweisung vom Admin.' }),
+        btn(owner ? 'Familie auflösen' : 'Familie verlassen', 'link', function () { removeFromFamily(S.uid, redraw); }))];
+  }
+  function openFamilySheet() {
+    const sheet = openSheet('Familie', function () { return familyView(function () { sheet.draw(); }); });
   }
   function openDeleteAccount() {
     const pw = h('input', { id: 'deletePw', type: 'password', autocomplete: 'current-password' });
@@ -3144,6 +3300,15 @@ details.more { border-top: .5px solid var(--line); }
             const del = function (p) { return S.db.doc(p).delete().catch(function () {}); };
             let own = Object.keys(S.server);
             if (!own.length) { try { own = (await S.db.collection('data/users/' + S.uid).get()).docs.map(function (d) { return d.id; }); } catch (e) { /* nothing stored */ } }
+            await Promise.all(circleCodes().map(function (c) { return del('circles/' + c + '/people/' + S.uid); }));
+            const fam = B.normCode(settings().family);
+            if (fam) {
+              try {
+                const ref = S.db.doc('families/' + fam), d = (await ref.get()).data();
+                if (d && d.owner === S.uid) await ref.delete();
+                else if (d) { const people = Object.assign({}, d.people); delete people[S.uid]; await ref.set(Object.assign({}, d, { members: d.members.filter(function (m) { return m !== S.uid; }), people: people })); }
+              } catch (e) { /* the admin can remove it */ }
+            }
             await Promise.all(own.map(function (k) { return del('data/users/' + S.uid + '/' + k); })
               .concat([del('digest/' + S.uid), del('members/' + S.uid), del('friends/' + S.uid), del('push/' + S.uid)]));
             await u.delete();
@@ -3162,7 +3327,7 @@ details.more { border-top: .5px solid var(--line); }
 
   /* ---------- Du: statistics on top, then friends, settings and account as full pages ---------- */
 
-  const YOU_PAGES = { friends: 'Freunde', settings: 'Einstellungen', account: 'Konto und Daten' };
+  const YOU_PAGES = { friends: 'Freunde', family: 'Familie', settings: 'Einstellungen', account: 'Konto und Daten' };
   function openYou(page) {
     const from = S.tab === 'you' ? S.youPage : undefined;
     S.youMove = from === undefined ? '' : (page ? 'push' : (from ? 'pop' : ''));
@@ -3174,6 +3339,7 @@ details.more { border-top: .5px solid var(--line); }
     const page = S.youPage;
     let content;
     if (page === 'friends') content = friendsView(redraw);
+    else if (page === 'family') content = familyView(redraw);
     else if (page === 'settings') content = settingsView();
     else if (page === 'account') content = accountView();
     else content = statsView().concat([youMenu()]);
@@ -3185,7 +3351,8 @@ details.more { border-top: .5px solid var(--line); }
         h('span', { class: 'navicon', html: icon }), h('span', { class: 'grow', text: label }), value ? h('small', { text: value }) : null, h('span', { class: 'chev', html: ICON.next }));
     };
     return h('div', { class: 'navlist' },
-      row('friends', 'Freunde', settings().friends === true ? 'An' : 'Aus', ICON.people),
+      row('friends', 'Freunde', circleCodes().length ? String(circleCodes().length) : '', ICON.people),
+      row('family', 'Familie', B.normCode(settings().family) ? 'Dabei' : '', ICON.person),
       row('settings', 'Einstellungen', '', ICON.sliders),
       row('account', 'Konto und Daten', '', ICON.person));
   }

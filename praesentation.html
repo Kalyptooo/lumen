@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen Präsentation</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+#deck { display: flex; height: 100%; height: 100dvh; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#deck::-webkit-scrollbar { display: none; }
+section { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; display: flex; padding: 40px max(24px, 7vw) 100px; }
+.in { margin: auto; width: 100%; max-width: 56rem; }
+.kicker { color: #ff9f0a; font-weight: 700; margin-bottom: 12px; }
+h1 { font-size: clamp(2.8rem, 10vw, 6rem); letter-spacing: -.04em; line-height: 1.02; }
+h2 { font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 26px; }
+.sub { color: #a1a1a6; font-size: clamp(1.1rem, 2.6vw, 1.5rem); margin-top: 18px; line-height: 1.45; }
+ul { list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+li { background: #1c1c1e; border-radius: 20px; padding: 18px 20px; color: #a1a1a6; line-height: 1.45; }
+li b { display: block; color: #f5f5f7; font-size: 1.2rem; margin-bottom: 4px; }
+img.icon { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 28px; }
+a.btn { display: inline-block; margin: 30px 10px 0 0; padding: 14px 26px; border-radius: 999px; background: linear-gradient(160deg, #ffbe3d, #ff7a00); color: #1d1d1f; font-weight: 700; text-decoration: none; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, #000 60%); }
+.bar button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: #2c2c2e; color: #fff; font-size: 1.3rem; cursor: pointer; }
+.bar button:disabled { opacity: .3; }
+#count { min-width: 4.5rem; text-align: center; color: #a1a1a6; font-variant-numeric: tabular-nums; }
+@media print { html, body, #deck { height: auto; overflow: visible; display: block; } section { min-height: 100vh; break-after: page; } .bar { display: none; } }
+</style>
+</head>
+<body>
+<div id="deck">
+<section><div class="in"><img class="icon" src="icon.svg" alt=""><h1>Lumen</h1><p class="sub">Jeden Tag ein paar Fakten, ein kurzes Quiz und Wiederholung, bis es sitzt. Alle Funktionen auf einen Blick.</p></div></section>
+<section><div class="in"><p class="kicker">Start</p><h2>In einer Minute drin</h2><ul>
+<li><b>Konto</b>E-Mail und Passwort, Adresse bestätigen.</li>
+<li><b>Startbildschirm</b>Auf dem Handy zeigt Lumen die passende Anleitung für genau dein Gerät. Am Tablet und Computer geht der Browser.</li>
+<li><b>Einführung</b>Beim ersten Start werden die Funktionen in ein paar Seiten erklärt.</li>
+<li><b>3 Tage gratis</b>Beginnen von selbst.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Heute</p><h2>Drei Etappen am Tag</h2><ul>
+<li><b>Morgen, Mittag, Abend</b>Neue Fakten werden über den Tag frei. Zeiten und Anzahl stellst du selbst ein.</li>
+<li><b>Wiederholung</b>Kurzes Quiz zum Vortag.</li>
+<li><b>Nachholen</b>Verpasste Tage kommen in kleinen Portionen zurück.</li>
+<li><b>Aktuell</b>Die großen Nachrichten der Woche.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Zu jedem Fakt</p><h2>Mehr als nur lesen</h2><ul>
+<li><b>Merken</b>Lieblingsfakten wiederfinden.</li>
+<li><b>Kenn ich schon</b>Kommt dann seltener.</li>
+<li><b>Frag Claude dazu</b>Rückfragen mit deinem eigenen kostenlosen Claude-Konto.</li>
+<li><b>Melden</b>Fehler melden, sonntags wird geprüft.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Lernsystem</p><h2>Wiederholen, bis es sitzt</h2><ul>
+<li><b>Wachsende Abstände</b>Richtig beantwortet: nach 1, 3, 7, 14, 30, 60 und 120 Tagen.</li>
+<li><b>Falsch beantwortet</b>Kommt bald wieder.</li>
+<li><b>Üben</b>Fällige auffrischen oder zufällig üben, so oft du willst.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Archiv und Du</p><h2>Dein Wissen im Überblick</h2><ul>
+<li><b>Archiv</b>Alles Gelesene, mit Suche und Filtern.</li>
+<li><b>Statistik</b>Serie, gelernte Fakten, wie gut sie sitzen, stärkste Bereiche.</li>
+<li><b>Einstellungen</b>Darstellung, Haptik, Etappen, Erinnerungen.</li>
+<li><b>Konto und Daten</b>Sicherung herunterladen, Konto löschen.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Gemeinsam</p><h2>Freundesrunden</h2><ul>
+<li><b>Runde anlegen</b>Du bekommst einen Code zum Weitergeben. Bis zu 5 Runden.</li>
+<li><b>Wochenrangliste</b>Wer hat diese Woche wie viel gelernt? Dazu der gemeinsame Wert.</li>
+<li><b>Privat</b>Nur die Runde sieht Vorname, Serie und Anzahl. Keine Antworten.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Gemeinsam</p><h2>Familie</h2><ul>
+<li><b>Bis zu 6 Personen</b>Jede mit eigenem Konto und Lernstand.</li>
+<li><b>Mit Code beitreten</b>Unter „Du → Familie“.</li>
+<li><b>Eine Zahlung</b>Wer die Familie anlegt, überweist für alle.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Immer dabei</p><h2>Wie eine echte App</h2><ul>
+<li><b>Erinnerungen</b>Zu deinen Etappen, nur wenn noch etwas offen ist.</li>
+<li><b>Offline</b>Einmal geladen, auch ohne Netz.</li>
+<li><b>iPhone, Android, Computer</b>Ein Konto, überall derselbe Stand.</li>
+<li><b>Jeden Sonntag</b>Neue Fakten.</li></ul></div></section>
+<section><div class="in"><p class="kicker">Preise</p><h2>3 Tage gratis, dann</h2><ul>
+<li><b>7 € im Monat</b>für eine Person.</li>
+<li><b>+5 € im Monat</b>für jedes weitere Familienmitglied, bis 6 Personen.</li>
+<li><b>Kein Einzug</b>Überweisung im Voraus, der Admin schaltet frei.</li></ul></div></section>
+<section><div class="in"><h2>Los geht’s.</h2><p class="sub">Jeden Tag ein bisschen klüger.</p><a class="btn" href="./">Lumen öffnen</a><a class="btn" href="info.html">Preise ansehen</a></div></section>
+</div>
+<div class="bar"><button type="button" id="prev" aria-label="Zurück">‹</button><span id="count"></span><button type="button" id="next" aria-label="Weiter">›</button></div>
+<script>
+(function () {
+  var deck = document.getElementById('deck'), n = deck.children.length, i = 0;
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  function show(k) { i = k; document.getElementById('count').textContent = (k + 1) + ' / ' + n; prev.disabled = k === 0; next.disabled = k === n - 1; }
+  function go(k) { k = Math.max(0, Math.min(n - 1, k)); deck.scrollTo({ left: k * deck.clientWidth, behavior: 'smooth' }); show(k); }
+  prev.onclick = function () { go(i - 1); };
+  next.onclick = function () { go(i + 1); };
+  var timer;
+  deck.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(function () { show(Math.round(deck.scrollLeft / deck.clientWidth)); }, 90); });
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) !== -1) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].indexOf(e.key) !== -1) { e.preventDefault(); go(i - 1); }
+  });
+  window.addEventListener('resize', function () { deck.scrollLeft = i * deck.clientWidth; });
+  show(0);
+})();
+</script>
+</body>
+</html>

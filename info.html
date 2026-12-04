@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen: Jeden Tag ein bisschen klüger</title>
+<meta name="description" content="Fünf Fakten am Tag, ein kurzes Quiz und Wiederholung, bis es sitzt. 3 Tage gratis, dann 7 € im Monat, in der Familie 5 € für jede weitere Person.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root { --bg: #fff; --soft: #f5f5f7; --card: #fff; --text: #1d1d1f; --muted: #6e6e73; --brand: #c75300; --line: rgba(0,0,0,.1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #000; --soft: #111113; --card: #1c1c1e; --text: #f5f5f7; --muted: #a1a1a6; --brand: #ff9f0a; --line: rgba(255,255,255,.12); color-scheme: dark; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font: 1.0625rem/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 0 20px; }
+nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: .5px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.logo img { width: 30px; height: 30px; border-radius: 8px; }
+.btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 999px; background: linear-gradient(160deg, #ffbe3d, #ff7a00); color: #1d1d1f; }
+.btn.small { padding: 8px 16px; font-size: .9375rem; }
+.btn.quiet { background: var(--soft); color: var(--text); }
+section { padding: 72px 0; }
+section.soft { background: var(--soft); }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.1; letter-spacing: -.025em; margin-bottom: 14px; }
+h3 { font-size: 1.1875rem; margin-bottom: 6px; }
+em { font-style: normal; color: var(--brand); }
+.lead { color: var(--muted); font-size: 1.25rem; max-width: 36rem; }
+.hero { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 52rem) { .hero { grid-template-columns: 1.2fr .8fr; } }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 12px; }
+small { color: var(--muted); font-size: .9375rem; }
+.phone { width: min(100%, 300px); margin: 0 auto; border-radius: 44px; background: #000; color: #fff; padding: 26px 16px 20px; border: 8px solid #2c2c2e; box-shadow: 0 30px 60px rgba(0,0,0,.28); }
+.phone b.day { font-size: 1.8rem; display: block; margin-bottom: 10px; }
+.chips { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 12px; }
+.chips span { background: #1c1c1e; border-radius: 12px; padding: 10px 8px; font-size: .75rem; font-weight: 700; }
+.chips span:first-child { outline: 2px solid #ff9f0a; }
+.fact { background: #1c1c1e; border-radius: 20px; padding: 16px; font-size: .875rem; }
+.fact i { font-style: normal; color: #ff9f0a; font-size: .75rem; font-weight: 700; }
+.fact strong { display: block; font-size: 1.125rem; margin: 6px 0; line-height: 1.25; }
+.fact p { color: #c7c7cc; }
+.fact u { display: block; text-decoration: none; background: #fff; color: #000; text-align: center; border-radius: 999px; padding: 9px; font-weight: 700; margin-top: 14px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 34px; }
+.card { background: var(--card); border: .5px solid var(--line); border-radius: 22px; padding: 22px; }
+.card p { color: var(--muted); }
+.num { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(160deg, #ffbe3d, #ff7a00); color: #1d1d1f; display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 14px; }
+.price { display: flex; flex-direction: column; gap: 14px; }
+.price.hi { border: 2px solid #ff9f0a; }
+.price .sum { font-size: 3rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.price .sum span { font-size: 1rem; color: var(--muted); font-weight: 500; }
+.price ul { list-style: none; color: var(--muted); display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.price li::before { content: "✓ "; color: var(--brand); font-weight: 800; }
+.price .btn { text-align: center; }
+table { width: 100%; border-collapse: collapse; margin-top: 26px; background: var(--card); border-radius: 18px; overflow: hidden; font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 14px; text-align: right; border-bottom: .5px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+details { border-bottom: .5px solid var(--line); padding: 16px 0; }
+summary { font-weight: 700; cursor: pointer; }
+details p { color: var(--muted); margin-top: 8px; }
+.center { text-align: center; }
+.center .lead { margin: 0 auto; }
+footer { padding: 34px 0 calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: .875rem; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <span class="logo"><img src="icon.svg" alt="">Lumen</span>
+  <a class="btn small" href="./">Lumen öffnen</a>
+</div></nav>
+
+<section><div class="wrap hero">
+  <div>
+    <h1>Jeden Tag ein bisschen <em>klüger.</em></h1>
+    <p class="lead" style="margin-top:20px">Fünf spannende Fakten am Tag, ein kurzes Quiz und Wiederholung genau dann, wenn du sie brauchst. Ein paar Minuten, die wirklich hängen bleiben.</p>
+    <div class="actions"><a class="btn" href="./">3 Tage gratis testen</a><a class="btn quiet" href="#preise">Preise ansehen</a></div>
+    <small>Ohne Werbung. Kein automatischer Einzug: Nach den Gratis-Tagen passiert nichts, wenn du nicht überweist.</small>
+  </div>
+  <div class="phone" aria-label="Beispiel aus der App">
+    <b class="day">Heute</b>
+    <div class="chips"><span>Morgen</span><span>Mittag</span><span>Abend</span></div>
+    <div class="fact"><i>VERKEHR</i><strong>Der tote Winkel beim Lkw</strong><p>Siehst du im Außenspiegel das Gesicht des Fahrers nicht, sieht er dich wahrscheinlich auch nicht.</p><u>Weiter</u></div>
+  </div>
+</div></section>
+
+<section class="soft"><div class="wrap">
+  <h2>Gelesen ist schnell vergessen. <em>Lumen fragt nach.</em></h2>
+  <p class="lead">So bleibt Wissen im Kopf.</p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>Lesen</h3><p>Morgens, mittags und abends werden neue Fakten frei. Kurz, verständlich, aus vielen Bereichen.</p></div>
+    <div class="card"><div class="num">2</div><h3>Abfragen</h3><p>Am nächsten Tag kommt ein kleines Quiz zu dem, was du gelesen hast.</p></div>
+    <div class="card"><div class="num">3</div><h3>Wiederholen</h3><p>Was sitzt, kommt immer seltener: nach 1, 3, 7, 14 Tagen und dann erst nach Monaten. Was wackelt, kommt bald wieder.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Alles drin</h2>
+  <div class="grid">
+    <div class="card"><h3>Aktuell</h3><p>Die großen Nachrichten der Woche, kurz erklärt.</p></div>
+    <div class="card"><h3>Üben und Nachholen</h3><p>Fällige Fakten auffrischen, zufällig üben oder verpasste Tage nachholen.</p></div>
+    <div class="card"><h3>Archiv</h3><p>Alles Gelesene mit Suche. Lieblingsfakten merken.</p></div>
+    <div class="card"><h3>Deine Statistik</h3><p>Siehst du, wie viel sitzt und in welchen Bereichen du stark bist.</p></div>
+    <div class="card"><h3>Freundesrunden</h3><p>Mit Code beitreten und sehen, wer diese Woche wie viel gelernt hat. Nur deine Runde sieht dich.</p></div>
+    <div class="card"><h3>Wie eine App</h3><p>Auf iPhone und Android auf den Startbildschirm, mit Erinnerungen und offline. Am Computer im Browser.</p></div>
+  </div>
+</div></section>
+
+<section class="soft" id="preise"><div class="wrap">
+  <h2>Preise</h2>
+  <p class="lead">Erst 3 Tage alles gratis ausprobieren. Dann monatlich im Voraus.</p>
+  <div class="grid">
+    <div class="card price"><h3>Allein</h3><div class="sum">7 € <span>pro Monat</span></div>
+      <ul><li>Alle Funktionen</li><li>Jede Woche neue Fakten</li><li>Freundesrunden</li><li>Aufhören: einfach nicht mehr überweisen</li></ul>
+      <a class="btn quiet" href="./">Gratis starten</a></div>
+    <div class="card price hi"><h3>Familie</h3><div class="sum">+5 € <span>je weitere Person</span></div>
+      <ul><li>Erste Person 7 €, jede weitere 5 €</li><li>Bis zu 6 Personen</li><li>Jede Person hat ihr eigenes Konto und ihren eigenen Lernstand</li><li>Eine Überweisung für alle</li></ul>
+      <a class="btn" href="./">Familie starten</a></div>
+  </div>
+  <table aria-label="Familienpreise">
+    <thead><tr><th>Personen</th><th>pro Monat zusammen</th><th>pro Person</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>7 €</td><td>7,00 €</td></tr>
+      <tr><td>2</td><td>12 €</td><td>6,00 €</td></tr>
+      <tr><td>3</td><td>17 €</td><td>5,67 €</td></tr>
+      <tr><td>4</td><td>22 €</td><td>5,50 €</td></tr>
+      <tr><td>5</td><td>27 €</td><td>5,40 €</td></tr>
+      <tr><td>6</td><td>32 €</td><td>5,33 €</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>So kommst du dazu</h2>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>Konto erstellen</h3><p>Lumen öffnen, mit E-Mail und Passwort registrieren, E-Mail bestätigen.</p></div>
+    <div class="card"><div class="num">2</div><h3>3 Tage gratis</h3><p>Die Gratis-Zeit startet von selbst. Als Familie: unter „Du → Familie“ anlegen und den Code weitergeben.</p></div>
+    <div class="card"><div class="num">3</div><h3>Freischalten lassen</h3><p>Beim Admin melden und überweisen. Er schaltet dich frei, dein Lernstand bleibt.</p></div>
+  </div>
+</div></section>
+
+<section class="soft"><div class="wrap">
+  <h2>Häufige Fragen</h2>
+  <details><summary>Verlängert sich etwas automatisch?</summary><p>Nein. Es wird nichts abgebucht. Du überweist selbst, monatlich im Voraus. Überweist du nicht, wird der Zugang gesperrt.</p></details>
+  <details><summary>Was passiert mit meinem Lernstand, wenn ich pausiere?</summary><p>Er bleibt gespeichert. Sobald du wieder freigeschaltet bist, geht es dort weiter.</p></details>
+  <details><summary>Kann ich mein Konto löschen?</summary><p>Ja, jederzeit in der App unter „Du → Konto und Daten“.</p></details>
+  <details><summary>Wer zahlt in der Familie?</summary><p>Wer die Familie anlegt, überweist den Gesamtbetrag für alle.</p></details>
+</div></section>
+
+<section class="center"><div class="wrap">
+  <h2>Fang heute an.</h2>
+  <p class="lead">In drei Tagen weißt du, ob Lumen zu dir passt.</p>
+  <div class="actions" style="justify-content:center"><a class="btn" href="./">Zu Lumen</a><a class="btn quiet" href="praesentation.html">Alle Funktionen ansehen</a></div>
+</div></section>
+
+<footer><div class="wrap">Lumen · <a href="./">App</a> · <a href="praesentation.html">Präsentation</a></div></footer>
+</body>
+</html>

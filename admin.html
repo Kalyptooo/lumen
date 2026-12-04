@@ -185,6 +185,21 @@ body.modal-open { overflow: hidden; }
 .hint.warn, td.warn { color: var(--warn); }
 .grid2 > .card { min-width: 0; }
 .usage-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- menu behind the three lines ---------- */
+header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.burger { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; }
+.burger i { width: 19px; height: 2px; border-radius: 2px; background: var(--text); }
+.burger b { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+.menuscrim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); }
+.menu { position: fixed; z-index: 61; top: 0; bottom: 0; left: 0; width: min(19rem, 86vw); overflow-y: auto; background: var(--surface); padding: calc(env(safe-area-inset-top, 0px) + 18px) 12px calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-direction: column; gap: 2px; box-shadow: 8px 0 30px rgba(0, 0, 0, .25); }
+.menu .group { margin: 14px 12px 4px; font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.menu button, .menu a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--text); text-align: left; text-decoration: none; cursor: pointer; font: inherit; }
+.menu button[aria-current="page"] { background: var(--surface-2); font-weight: 700; }
+.menu .count { min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--danger); color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+.menu .foot { margin-top: auto; padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) { .menu.opening { animation: menuin .22s ease-out; } }
+@keyframes menuin { from { transform: translateX(-100%); } to { transform: none; } }
 </style>
 </head>
 <body>
@@ -211,7 +226,7 @@ body.modal-open { overflow: hidden; }
   const AREA_NAME = {};
   AREAS.forEach(function (a) { AREA_NAME[a[0]] = a[1]; });
   const DEFAULT_TIMES = { morgen: '07:00', mittag: '12:00', abend: '18:00' };
-  const TABS = [['overview', 'Übersicht'], ['people', 'Personen'], ['money', 'Einnahmen'], ['facts', 'Fakten'], ['reports', 'Meldungen'], ['settings', 'Einstellungen'], ['system', 'System']];
+  const TABS = [['overview', 'Übersicht'], ['people', 'Personen'], ['families', 'Familien'], ['money', 'Einnahmen'], ['facts', 'Fakten'], ['reports', 'Meldungen'], ['settings', 'Einstellungen'], ['system', 'System']];
   const B = window.LumenBilling;
   const S = {
     phase: 'boot', user: null, tab: 'overview', access: null, pub: null, members: {}, digests: {}, manifest: null,
@@ -333,8 +348,11 @@ body.modal-open { overflow: hidden; }
         C.db.doc('config/public').get(), C.db.collection('members').get(), C.db.collection('digest').get(),
         C.content.manifest(true).catch(function () { return null; }),
         C.db.collection('billing').get().catch(function () { return { docs: [] }; }),
-        C.db.doc('config/billing').get().catch(function () { return { exists: false }; })
+        C.db.doc('config/billing').get().catch(function () { return { exists: false }; }),
+        C.db.collection('families').get().catch(function () { return { docs: [], failed: true }; })
       ]);
+      S.families = got[6].docs.map(function (d) { return Object.assign({ code: d.id }, d.data()); });
+      S.familiesFailed = !!got[6].failed;
       S.bills = {}; got[4].docs.forEach(function (d) { S.bills[d.id] = d.data() || {}; });
       S.billCfg = got[5].exists ? (got[5].data() || {}) : {};
       S.pub = got[0].exists ? got[0].data() : {};
@@ -504,7 +522,7 @@ body.modal-open { overflow: hidden; }
     const name = personName(uid);
     if (a.state === 'admin') return h('p', { class: 'muted', text: 'Admins sind immer freigeschaltet und zahlen nichts.' });
     if (!S.billForm || S.billForm.uid !== uid) {
-      S.billForm = { uid: uid, amount: b.amount ? String(b.amount) : '', nextPay: b.nextPay || B.nextMonth(t), remindPush: b.remindPush !== false, remindEmail: !!b.remindEmail,
+      S.billForm = { uid: uid, amount: b.amount ? String(b.amount) : String(priceFor(uid)), nextPay: b.nextPay || B.nextMonth(t), remindPush: b.remindPush !== false, remindEmail: !!b.remindEmail,
         message: b.message || '', lockOpen: false, paidNow: true };
     }
     const F = S.billForm;
@@ -580,6 +598,39 @@ body.modal-open { overflow: hidden; }
       ]];
   }
 
+  /* ---------- families: one payer, everyone unlocked together ---------- */
+  const familyOf = function (uid) { return (S.families || []).filter(function (f) { return (f.members || []).indexOf(uid) !== -1; })[0] || null; };
+  function priceFor(uid) { const f = familyOf(uid); return f && f.owner !== uid ? B.FAMILY_EXTRA : B.PRICE; }
+  async function familyPaid(f, members) {
+    const t = todayVienna(), at = nowISO();
+    const head = S.bills[f.owner] || {};
+    // One payday for the whole family: the founder's, moved on by one month when it is already running.
+    const next = head.status === 'open' && head.nextPay ? B.afterPayment(head, t) : B.nextMonth(t);
+    if (!window.confirm(B.euro(B.familyTotal(members.length)) + ' von der Familie erhalten? Alle ' + members.length + ' werden freigeschaltet, nächster Zahltag ' + fmtDay(next, true) + '.')) return;
+    for (const uid of members) {
+      const b = S.bills[uid] || {}, amount = uid === f.owner ? B.PRICE : B.FAMILY_EXTRA;
+      await saveBill(uid, { status: 'open', message: '', amount: amount, nextPay: next, payDay: Number(next.slice(8, 10)), paidAt: at,
+        unlockedAt: b.status === 'open' && b.unlockedAt ? b.unlockedAt : at, payments: B.withPayment(b, at, amount, b.nextPay || t) }, 'Familie freigeschaltet.');
+    }
+  }
+  function familiesTab() {
+    const list = S.families || [];
+    const intro = h('p', { class: 'muted', text: 'Eine Person ' + B.euro(B.PRICE) + ' im Monat, jedes weitere Familienmitglied ' + B.euro(B.FAMILY_EXTRA) + ', höchstens ' + B.FAMILY_MAX + '. Familien legen sich in der App selbst an.' });
+    if (S.familiesFailed) return [intro, h('div', { class: 'card' }, h('p', { text: 'Familien sind noch nicht freigeschaltet: Die neuen Datenbank-Regeln müssen in Firebase veröffentlicht werden.' }))];
+    if (!list.length) return [intro, h('div', { class: 'card' }, h('p', { class: 'muted', text: 'Noch keine Familie.' }))];
+    return [intro].concat(list.map(function (f) {
+      const members = (f.members || []).filter(function (uid) { return billState(uid).state !== 'admin'; });
+      const name = function (uid) { const p = (f.people || {})[uid] || {}; return p.name || p.email || personName(uid); };
+      return h('div', { class: 'card' }, h('h2', { text: 'Familie von ' + name(f.owner) }),
+        h('p', { class: 'muted', text: (f.members || []).length + ((f.members || []).length === 1 ? ' Person' : ' Personen') + ' · zusammen ' + B.euro(B.familyTotal((f.members || []).length)) + ' im Monat · Code ' + B.showCode(f.code) }),
+        h('div', { class: 'list' }, (f.members || []).map(function (uid) {
+          const a = billState(uid), left = accessLeft(a, S.bills[uid] || {});
+          return h('div', { class: 'listrow' }, h('div', {}, h('strong', { text: name(uid) }), h('div', { class: 'hint', text: left.text })),
+            h('div', { class: 'row nowrap' }, stateTag(a), btn('Öffnen', 'secondary small', function () { S.tab = 'people'; S.sel = uid; S.billForm = null; setHash(); render(); window.scrollTo(0, 0); })));
+        })),
+        h('div', { class: 'row' }, btn('Zahlung für alle erhalten', 'primary', function () { familyPaid(f, members); }, S.busy || !members.length)));
+    }));
+  }
   function settingsCard() {
     if (!S.cfgForm) S.cfgForm = { trialDays: String(cfgTrialDays()), contactEmail: S.billCfg.contactEmail || '', holder: S.billCfg.holder || '', iban: S.billCfg.iban || '', showBank: !!S.billCfg.showBank };
     const F = S.cfgForm;
@@ -668,20 +719,37 @@ body.modal-open { overflow: hidden; }
   function render() {
     const root = $('root');
     root.textContent = '';
-    root.appendChild(h('header', {}, h('h1', { text: 'Lumen Admin' }),
-      S.user && S.phase !== 'signin' ? h('div', { class: 'row' }, h('a', { href: './', class: 'muted', text: 'Zur Lernseite' }), h('span', { class: 'muted hide-sm', text: S.user.email }), btn('Abmelden', 'secondary small', signOut)) : null));
+    const ready = S.phase === 'ready';
+    const open = ready ? allReports().filter(function (r) { return !handled(r); }).length : 0;
+    const title = ready ? (TABS.filter(function (x) { return x[0] === S.tab; })[0] || [0, 'Lumen Admin'])[1] : 'Lumen Admin';
+    const burger = ready ? h('button', { class: 'burger', type: 'button', 'aria-label': 'Menü öffnen', 'aria-expanded': String(!!S.menu), onclick: function () { S.menu = true; S.menuNew = true; render(); } },
+      h('i'), h('i'), h('i'), open ? h('b') : null) : null;
+    root.appendChild(h('header', {}, h('div', { class: 'headleft' }, burger, h('h1', { text: title })),
+      !ready && S.user && S.phase !== 'signin' ? btn('Abmelden', 'secondary small', signOut) : null));
+    if (!ready) S.menu = false;
+    if (S.menu) {
+      const closeMenu = function () { S.menu = false; render(); };
+      const GROUPS = [['', ['overview']], ['Menschen und Geld', ['people', 'families', 'money']], ['Inhalt', ['facts', 'reports']], ['Technik', ['settings', 'system']]];
+      add(root, [h('div', { class: 'menuscrim', onclick: closeMenu }),
+        h('nav', { class: 'menu' + (S.menuNew ? ' opening' : ''), 'aria-label': 'Bereiche' },
+          GROUPS.map(function (g) {
+            return [g[0] ? h('p', { class: 'group', text: g[0] }) : null].concat(g[1].map(function (key) {
+              const label = TABS.filter(function (x) { return x[0] === key; })[0][1];
+              return h('button', { type: 'button', 'aria-current': S.tab === key ? 'page' : null, onclick: function () { S.tab = key; S.sel = null; S.billForm = null; S.menu = false; setHash(); render(); window.scrollTo(0, 0); } },
+                h('span', { text: label }), key === 'reports' && open ? h('span', { class: 'count', text: String(open) }) : null);
+            }));
+          }),
+          h('div', { class: 'foot' }, h('a', { href: './', text: 'Zur Lernseite' }), h('a', { href: 'info.html', text: 'Werbe-Website' }), h('a', { href: 'praesentation.html', text: 'Präsentation' }),
+            h('p', { class: 'group', text: S.user.email }), h('button', { type: 'button', onclick: signOut }, h('span', { text: 'Abmelden' }))))]);
+      S.menuNew = false;
+    }
     if (S.phase === 'signin') { root.appendChild(signinCard()); return; }
     if (S.phase === 'locked') { root.appendChild(lockCard()); return; }
     if (S.phase === 'verify') { root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'E-Mail-Adresse noch nicht bestätigt' }), h('p', { class: 'muted', text: 'Bestätige zuerst deine Adresse über die Lernseite und lade diese Seite dann neu.' }))); return; }
     if (S.phase === 'denied') { root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Kein Admin-Zugang' }), h('p', { class: 'muted', text: 'Dieses Konto ist kein Admin.' }), h('a', { href: './', text: 'Zur Lernseite' }))); return; }
     if (S.phase === 'error') { root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Die Daten sind gerade nicht erreichbar' }), btn('Erneut versuchen', 'primary', load))); return; }
     if (S.phase !== 'ready') { root.appendChild(h('p', { class: 'muted', text: 'Lädt …' })); return; }
-    const open = allReports().filter(function (r) { return !handled(r); }).length;
-    root.appendChild(h('div', { class: 'tabs', role: 'group', 'aria-label': 'Bereich' },
-      TABS.map(function (t) {
-        return h('button', { type: 'button', text: t[1] + (t[0] === 'reports' && open ? ' (' + open + ')' : ''), 'aria-pressed': String(S.tab === t[0]), onclick: function () { S.tab = t[0]; S.sel = null; S.billForm = null; setHash(); render(); } });
-      })));
-    const view = { overview: overview, people: people, money: money, settings: settingsTab, facts: facts, reports: reports, system: systemTab }[S.tab];
+    const view = { overview: overview, people: people, families: familiesTab, money: money, settings: settingsTab, facts: facts, reports: reports, system: systemTab }[S.tab];
     add(root, view());
     const modal = S.tab === 'people' && S.sel ? personModal(S.sel) : null;
     add(root, modal);
@@ -1274,7 +1342,7 @@ body.modal-open { overflow: hidden; }
   function setHash() { try { history.replaceState(null, '', '#' + S.tab + (S.tab === 'people' && S.sel ? '/' + S.sel : '')); } catch (e) { /* ignore */ } }
   fromHash();
   window.addEventListener('hashchange', function () { if (fromHash()) render(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && S.tab === 'people') { S.sel = null; S.billForm = null; setHash(); render(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.menu) { S.menu = false; render(); } else if (e.key === 'Escape' && S.sel && S.tab === 'people') { S.sel = null; S.billForm = null; setHash(); render(); } });
   boot();
 })();
 </script>
