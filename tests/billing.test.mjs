@@ -116,6 +116,10 @@ test('statistics: income, overdue, upcoming, conversion, punctuality', () => {
 console.log(n + ' Tests bestanden.');
 test('family prices and codes', () => {
   assert.deepEqual([0, 1, 2, 6, 9].map(B.familyTotal), [0, 7, 12, 32, 32]);
+  B.setPrices({ single: 9, extra: 2.5 });
+  assert.deepEqual([B.PRICE, B.FAMILY_EXTRA, B.familyTotal(3)], [9, 2.5, 14]);
+  B.setPrices({ single: -1, extra: 'x' });
+  assert.deepEqual([B.PRICE, B.FAMILY_EXTRA], [7, 5]);
   const code = B.makeCode();
   assert.equal(B.normCode(B.showCode(code).toLowerCase()), code);
   assert.equal(B.normCode('ABCD-EFG0'), '');
