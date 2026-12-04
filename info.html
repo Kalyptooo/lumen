@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen: Wissen, das bleibt</title>
-<meta name="description" content="Fünf Fakten am Tag und Wiederholung, bis sie sitzen. 3 Tage gratis, dann 7 € im Monat.">
+<meta name="description" content="Fünf Fakten am Tag und Wiederholung, bis sie sitzen. 3 Tage gratis ausprobieren.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -214,7 +214,7 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
   <p id="per">pro Monat</p>
   <div class="cta"><a class="open" href="./">Lumen öffnen</a></div>
   <p class="fine">Die ersten 3 Tage sind gratis.</p>
-  <p class="terms">Die erste Person 7 €, jede weitere 5 €, höchstens 6. Jede mit eigenem Konto. Monatlich im Voraus per Überweisung, in der Familie überweist eine Person für alle.</p>
+  <p class="terms">Die erste Person <span data-price="single">7 €</span>, jede weitere <span data-price="extra">5 €</span>, höchstens 6. Jede mit eigenem Konto. Monatlich im Voraus per Überweisung, in der Familie überweist eine Person für alle.</p>
 </div></section>
 
 <section class="grey"><div class="wrap">
@@ -232,6 +232,7 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
 <div class="dock"><a class="open" href="./">Lumen öffnen</a></div>
 <footer><div class="wrap"><a href="./">Lumen öffnen</a><a href="praesentation.html">Alle Funktionen als Präsentation</a></div></footer>
 
+<script src="lumen-prices.js"></script>
 <script>
 (function () {
   var Q = { q: 'Du findest im Regal ein falsch ausgezeichnetes Produkt. Warum muss das Geschäft nicht zu diesem Preis verkaufen?',
@@ -259,16 +260,18 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
     });
   }
   draw();
-  var people = document.getElementById('people');
+  var people = document.getElementById('people'), chosen = 1;
   function euro(n) { return n.toLocaleString('de-AT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
   function pick(n) {
-    var total = 7 + (n - 1) * 5;
+    var total = window.LUMEN_PRICES.single + (n - 1) * window.LUMEN_PRICES.extra;
+    chosen = n;
     document.getElementById('sum').textContent = euro(total);
     document.getElementById('per').textContent = n === 1 ? 'pro Monat' : 'pro Monat für ' + n + ' Personen, das sind ' + euro(Math.round(total / n * 100) / 100) + ' pro Kopf';
     people.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(i + 1 === n)); });
   }
   [1, 2, 3, 4, 5, 6].forEach(function (n) { var b = el('button', String(n)); b.type = 'button'; b.onclick = function () { pick(n); }; people.appendChild(b); });
   pick(1);
+  document.addEventListener('lumen-prices', function () { pick(chosen); });
 })();
 </script>
 </body>

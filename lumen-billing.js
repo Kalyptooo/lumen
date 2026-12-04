@@ -17,7 +17,14 @@
   const LATE_AFTER = 14; // second reminder this many days after the payday
   const WARN_DAYS = 3;   // the app warns this many days before the payday
   /* Prices per month: one person pays PRICE; in a family every further member pays FAMILY_EXTRA; at most FAMILY_MAX people. */
-  const PRICE = 7, FAMILY_EXTRA = 5, FAMILY_MAX = 6;
+  const FAMILY_MAX = 6;
+  let PRICE = 7, FAMILY_EXTRA = 5;
+  /* The admin's prices (config/public.prices: { single, extra }); anything missing or odd falls back to 7 and 5. */
+  function setPrices(p) {
+    const ok = function (v, d) { return typeof v === 'number' && v > 0 && v <= 1000 ? Math.round(v * 100) / 100 : d; };
+    PRICE = ok(p && p.single, 7);
+    FAMILY_EXTRA = ok(p && p.extra, 5);
+  }
   const familyTotal = function (n) { return n > 0 ? PRICE + (Math.min(n, FAMILY_MAX) - 1) * FAMILY_EXTRA : 0; };
   /* Codes for families and friend circles. Knowing the code is the permission, so it is long and random.
      No 0/O, 1/I/L, so it can be read out loud. */
@@ -210,7 +217,7 @@
 
   const api = { TRIAL_DAYS: TRIAL_DAYS, LATE_AFTER: LATE_AFTER, WARN_DAYS: WARN_DAYS, ms: ms, addDays: addDays, daysBetween: daysBetween,
     nextMonth: nextMonth, access: access, usable: usable, banner: banner, reminders: reminders, afterPayment: afterPayment,
-    PRICE: PRICE, FAMILY_EXTRA: FAMILY_EXTRA, FAMILY_MAX: FAMILY_MAX, familyTotal: familyTotal, makeCode: makeCode, normCode: normCode, showCode: showCode,
+    get PRICE() { return PRICE; }, get FAMILY_EXTRA() { return FAMILY_EXTRA; }, setPrices: setPrices, FAMILY_MAX: FAMILY_MAX, familyTotal: familyTotal, makeCode: makeCode, normCode: normCode, showCode: showCode,
     reference: reference, euro: euro, longDate: longDate, viennaDay: viennaDay, paymentsOf: paymentsOf, withPayment: withPayment, lateBy: lateBy, stats: stats };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.LumenBilling = api;

@@ -356,6 +356,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       S.bills = {}; got[4].docs.forEach(function (d) { S.bills[d.id] = d.data() || {}; });
       S.billCfg = got[5].exists ? (got[5].data() || {}) : {};
       S.pub = got[0].exists ? got[0].data() : {};
+      B.setPrices(S.pub.prices);
       S.members = {}; got[1].docs.forEach(function (d) { S.members[d.id] = d.data(); });
       S.digests = {}; got[2].docs.forEach(function (d) { S.digests[d.id] = d.data(); });
       S.manifest = got[3] || { days: [], news: [], runs: [], idx: [] };
@@ -1036,8 +1037,33 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       })));
   }
 
+  /* Prices for everyone: used by the app, this page, the website and the presentation. */
+  function priceCard() {
+    if (!S.priceForm) S.priceForm = { single: String(B.PRICE), extra: String(B.FAMILY_EXTRA) };
+    const F = S.priceForm;
+    const field = function (label, key) {
+      return h('label', { class: 'field' }, h('span', { text: label }),
+        h('input', { type: 'number', min: '0.5', max: '1000', step: '0.5', inputmode: 'decimal', value: F[key], oninput: function (e) { F[key] = e.target.value; } }));
+    };
+    const read = function (v) { const n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; return n > 0 && n <= 1000 ? n : null; };
+    return h('div', { class: 'card' },
+      h('div', { class: 'grid2' }, field('Eine Person, pro Monat (€)', 'single'), field('Jedes weitere Familienmitglied (€)', 'extra')),
+      h('p', { class: 'hint', text: 'Volle Familie mit ' + B.FAMILY_MAX + ' Personen derzeit: ' + B.euro(B.familyTotal(B.FAMILY_MAX)) + '. Gilt sofort in der App, auf der Website und in der Präsentation. Schon freigeschaltete Personen behalten ihren Betrag, den änderst du bei der Person. „Zahlung für alle erhalten“ bei Familien rechnet mit den neuen Preisen.' }),
+      h('div', { class: 'row' }, btn('Preise speichern', 'primary', async function () {
+        const prices = { single: read(F.single), extra: read(F.extra) };
+        if (!prices.single || !prices.extra) { toast('Bitte beide Preise als Zahl eingeben.'); return; }
+        if (!window.confirm('Neue Preise: ' + B.euro(prices.single) + ' und ' + B.euro(prices.extra) + ' je weitere Person. Sofort für alle sichtbar. Speichern?')) return;
+        S.busy = true; render();
+        try {
+          await C.db.doc('config/public').set({ prices: prices, updatedAt: nowISO() }, { merge: true });
+          S.pub.prices = prices; B.setPrices(prices); S.priceForm = null;
+          toast('Preise gespeichert.');
+        } catch (e) { toast('Speichern hat nicht geklappt: ' + errText(e)); }
+        S.busy = false; render();
+      }, S.busy)));
+  }
   function settingsTab() {
-    return [h('h2', { class: 'section-title', text: 'Für alle in der App' }), forAll(), h('h2', { class: 'section-title', text: 'Bezahlung' }), settingsCard()];
+    return [h('h2', { class: 'section-title', text: 'Für alle in der App' }), forAll(), h('h2', { class: 'section-title', text: 'Preise' }), priceCard(), h('h2', { class: 'section-title', text: 'Bezahlung' }), settingsCard()];
   }
   function systemTab() {
     return [h('h2', { class: 'section-title', text: 'Auslastung' }), usageView(), h('h2', { class: 'section-title', text: 'Neue Fakten' }), weekly()];

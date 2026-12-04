@@ -1646,7 +1646,7 @@ details.more { border-top: .5px solid var(--line); }
   function startLoading() {
     subPrivate();
     // The admin's settings (corrections, notice, default times) come first, so facts are shown corrected.
-    S.db.doc('config/public').get().then(function (snap) { S.pub = snap.exists ? (snap.data() || {}) : {}; }, function () { S.pub = {}; })
+    S.db.doc('config/public').get().then(function (snap) { S.pub = snap.exists ? (snap.data() || {}) : {}; B.setPrices(S.pub.prices); }, function () { S.pub = {}; })
       .then(function () { C.content.setOverrides(S.pub.overrides); subWindow(); loadSide(); });
   }
   function startTimer() {
@@ -1926,7 +1926,12 @@ details.more { border-top: .5px solid var(--line); }
       btn('E-Mail erneut senden', 'secondary', resendVerification, F.busy),
       btn('Abmelden', 'link', signOut));
   }
+  let pricesAsked = false;
   function deniedCard() {
+    if (!pricesAsked && S.db) {
+      pricesAsked = true;
+      S.db.doc('config/public').get().then(function (s) { if (s.exists) { B.setPrices((s.data() || {}).prices); render(); } }).catch(function () {});
+    }
     const u = S.authUser, a = billState(), cfg = S.billCfg || {};
     const locked = a.state === 'locked', over = a.state === 'trialOver';
     // No free days on record although everyone gets them: a start-up problem, not a decision of the admin.
@@ -3694,7 +3699,7 @@ details.more { border-top: .5px solid var(--line); }
     if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}));
     if (S.phase === 'ready' && S.db) {
       jobs.push(S.db.doc('config/public').get().then(function (snap) {
-        if (snap.exists) { S.pub = snap.data() || {}; C.content.setOverrides(S.pub.overrides); }
+        if (snap.exists) { S.pub = snap.data() || {}; B.setPrices(S.pub.prices); C.content.setOverrides(S.pub.overrides); }
       }).catch(function () {}));
       subWindow();
       loadSide();
