@@ -59,7 +59,7 @@
     ops.forEach(function (o) {
       const key = o[0], limit = LIMITS[key];
       if (!today) {
-        items.push({ key: key, name: o[1], level: 'unknown', text: u.monitoring && u.monitoring.error ? 'Nur in der Firebase-Konsole sichtbar.' : 'Noch nicht gemessen.' });
+        items.push({ key: key, name: o[1], level: 'unknown', text: 'Gratis-Limit: ' + num(limit) + ' pro Tag. ' + (u.monitoring && u.monitoring.error ? 'Verbrauch nur in der Firebase-Konsole sichtbar.' : 'Noch nicht gemessen.') });
         return;
       }
       const peak = Math.max.apply(null, days.map(function (d) { return d[key] || 0; }).concat([0]));
