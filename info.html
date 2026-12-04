@@ -3,177 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lumen: fünf Fakten am Tag</title>
+<title>Lumen: Wissen, das bleibt</title>
 <meta name="description" content="Fünf Fakten am Tag und Wiederholung, bis sie sitzen. 3 Tage gratis, dann 7 € im Monat.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-/* Wie ein gutes Nachschlagewerk: Linien statt Kacheln, eine Farbe (Lampengelb), keine Verläufe, keine Schatten. */
-:root { --paper: #f7f9fc; --ink: #101a33; --soft: #4d5770; --rule: #d3d9e8; --lamp: #2743c4; --on-lamp: #ffffff; --right: #17663a; --wrong: #a8241b;
-  --serif: "Iowan Old Style", Charter, "Sitka Text", Cambria, Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --paper: #0b1020; --ink: #eef1fa; --soft: #a3adc8; --rule: #27304a; --right: #6fd596; --wrong: #ff8d82; color-scheme: dark; } }
+/* Produktseite im Apple-Stil: viel Luft, eine Aussage pro Abschnitt, die App selbst groß im Bild. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 66rem; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
-a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-header { border-bottom: 1px solid var(--ink); padding-top: env(safe-area-inset-top, 0px); }
-header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
-.mark { font: 700 1.5rem var(--serif); letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
-.mark img { width: 28px; height: 28px; border-radius: 6px; }
-header nav { display: flex; align-items: center; gap: 22px; font-size: .9375rem; }
-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 34rem) { header nav .wide { display: none; } }
-h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.012em; line-height: 1.1; text-wrap: balance; }
-h1 { font-size: clamp(2.3rem, 5.4vw, 4rem); }
-h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
-h3 { font-size: 1.25rem; }
-p { max-width: 62ch; }
-.soft { color: var(--soft); }
-.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--lamp); color: var(--on-lamp); border: 1px solid var(--lamp); border-radius: 4px; font-weight: 700; text-decoration: none; }
-.btn:hover { background: #1d34a0; }
+html { scroll-behavior: smooth; }
+body { background: #fff; color: #1d1d1f; font: 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #0071e3; outline-offset: 3px; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 22px; }
+header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid #d2d2d7; padding-top: env(safe-area-inset-top, 0px); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: .875rem; }
+header strong { font-size: 1.1875rem; letter-spacing: -.01em; }
+header nav { display: flex; align-items: center; gap: 22px; }
+header nav a.plain { color: #1d1d1f; }
+@media (max-width: 34rem) { header nav a.plain { display: none; } }
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #0071e3; color: #fff; }
+.pill:hover { background: #0077ed; text-decoration: none; }
+header .pill { min-height: 32px; padding: 0 14px; }
+section { padding: 110px 0 100px; text-align: center; }
+.grey { background: #f5f5f7; }
+.black { background: #000; color: #f5f5f7; }
+h1 { font-size: clamp(3rem, 10vw, 6rem); line-height: 1.03; letter-spacing: -.035em; font-weight: 700; }
+h2 { font-size: clamp(2.2rem, 6.4vw, 3.75rem); line-height: 1.07; letter-spacing: -.028em; font-weight: 700; text-wrap: balance; }
+.lead { font-size: clamp(1.2rem, 2.6vw, 1.6rem); line-height: 1.4; color: #6e6e73; max-width: 32rem; margin: 18px auto 0; text-wrap: balance; }
+.black .lead { color: #a1a1a6; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 28px; margin-top: 28px; font-size: 1.125rem; }
+.fine { margin-top: 14px; font-size: .875rem; color: #86868b; }
+.icon { width: 76px; height: 76px; border-radius: 18px; margin-bottom: 22px; }
 
-.hero { display: grid; gap: 40px; padding-top: 56px; padding-bottom: 64px; }
-@media (min-width: 56rem) { .hero { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } }
-.hero p { margin: 20px 0 28px; font-size: 1.1875rem; }
-.hero small { display: block; margin-top: 14px; color: var(--soft); font-size: .9375rem; }
-.quiz { border-top: 6px solid var(--lamp); border-bottom: 1px solid var(--ink); padding: 18px 0 22px; }
-.quiz .from { font-size: .875rem; color: var(--soft); margin-bottom: 10px; }
+/* Das Handy zeigt die App so, wie sie aussieht. */
+.phone { width: 300px; max-width: 82vw; margin: 56px auto 0; background: #000; color: #fff; border-radius: 52px; border: 9px solid #1d1d1f; outline: 2px solid #86868b; padding: 16px 14px 14px; text-align: left; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .35); }
+.island { width: 92px; height: 27px; border-radius: 20px; background: #111; margin: 0 auto 14px; }
+.phone .title { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.phone .date { color: #98989f; font-size: .8125rem; margin-bottom: 12px; }
+.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.seg3 span { background: #1c1c1e; border-radius: 14px; padding: 12px 10px; font-size: .75rem; font-weight: 700; border: 1.5px solid transparent; }
+.seg3 span.on { border-color: #ff9f0a; }
+.fcard { background: #1c1c1e; border-radius: 22px; padding: 18px 16px; }
+.fcard .area { color: #ff9f0a; font-size: .75rem; font-weight: 700; }
+.fcard h3 { font-size: 1.25rem; line-height: 1.22; margin: 8px 0; }
+.fcard p { color: #d1d1d6; font-size: .875rem; }
+.fcard .go { display: block; text-align: center; background: #fff; color: #000; border-radius: 999px; padding: 11px; font-weight: 700; margin-top: 16px; font-size: .9375rem; }
+.tabbar { display: flex; justify-content: space-around; background: #2c2c2e; border-radius: 999px; padding: 4px; margin-top: 14px; font-size: .6875rem; font-weight: 600; }
+.tabbar span { padding: 9px 12px; border-radius: 999px; }
+.tabbar span.on { background: #48484a; color: #ff9f0a; }
+
+.times { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 44rem; margin: 64px auto 0; }
+.times div { padding: 0 10px; border-left: 1px solid #d2d2d7; }
+.times div:first-child { border-left: 0; }
+.times b { display: block; font-size: clamp(2rem, 7vw, 3.5rem); letter-spacing: -.03em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.times span { color: #6e6e73; }
+
+.quiz { max-width: 34rem; margin: 48px auto 0; text-align: left; background: #1c1c1e; border-radius: 28px; padding: 26px 22px; }
 .quiz fieldset { border: 0; }
-.quiz legend { font: 700 1.375rem/1.3 var(--serif); margin-bottom: 14px; }
-.quiz button { display: flex; width: 100%; gap: 14px; text-align: left; align-items: baseline; padding: 13px 4px; min-height: 48px; background: none; border: 0; border-top: 1px solid var(--rule); color: inherit; font: inherit; cursor: pointer; }
-.quiz button:hover:not(:disabled) { background: color-mix(in srgb, var(--lamp) 18%, transparent); }
-.quiz button:disabled { cursor: default; color: var(--soft); }
-.quiz button b { font: 700 1rem var(--serif); width: 1.2em; flex: none; }
-.quiz button.right { color: var(--right); font-weight: 700; }
-.quiz button.wrong { color: var(--wrong); text-decoration: line-through; }
-.answer { border-top: 1px solid var(--rule); padding-top: 14px; }
-.answer strong { display: block; margin-bottom: 4px; }
-.answer button { width: auto; border: 0; padding: 8px 0 0; text-decoration: underline; color: inherit; }
+.quiz legend { font-size: 1.3125rem; font-weight: 700; line-height: 1.3; margin-bottom: 18px; }
+.quiz button { display: flex; gap: 12px; width: 100%; min-height: 52px; align-items: center; text-align: left; margin-top: 8px; padding: 10px 18px; border-radius: 16px; border: 2px solid transparent; background: #2c2c2e; color: #f5f5f7; font: inherit; cursor: pointer; }
+.quiz button:hover:not(:disabled) { background: #3a3a3c; }
+.quiz button:disabled { cursor: default; color: #98989f; }
+.quiz button b { color: #98989f; width: 1.1em; flex: none; }
+.quiz button.right { border-color: #30d158; color: #30d158; }
+.quiz button.wrong { border-color: #ff6961; color: #ff6961; }
+.answer { padding-top: 18px; }
+.answer p { color: #a1a1a6; margin-top: 4px; }
+.answer button { width: auto; justify-content: center; margin-top: 14px; }
 
-section { border-top: 1px solid var(--rule); padding: 64px 0; }
-.two { display: grid; gap: 24px; }
-@media (min-width: 56rem) { .two { grid-template-columns: 18rem 1fr; gap: 64px; } }
+.days { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 22px; margin-top: 56px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.days span:nth-child(1) { font-size: 1.5rem; color: #c7c7cc; }
+.days span:nth-child(2) { font-size: 2rem; color: #aeaeb2; }
+.days span:nth-child(3) { font-size: 2.6rem; color: #8e8e93; }
+.days span:nth-child(4) { font-size: 3.3rem; color: #6e6e73; }
+.days span:nth-child(5) { font-size: 4rem; color: #48484a; }
+.days span:nth-child(6) { font-size: 4.8rem; color: #2c2c2e; }
+.days span:nth-child(7) { font-size: 5.8rem; color: #1d1d1f; }
 
-/* Der Abstand zwischen den Wiederholungen, maßstäblich nach Wurzel der Tage. */
-.line { list-style: none; position: relative; height: 96px; margin: 34px 12px 0; }
-.line::before { content: ""; position: absolute; left: 0; right: 0; top: 34px; border-top: 2px solid var(--ink); }
-.line li { position: absolute; top: 0; transform: translateX(-50%); text-align: center; font-variant-numeric: tabular-nums; }
-.line li b { display: block; font: 700 1rem var(--serif); }
-.line li::after { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; margin: 3px auto 0; background: var(--lamp); border: 2px solid var(--ink); }
-@media (max-width: 34rem) { .line li.hide b { visibility: hidden; } }
+.rows { max-width: 44rem; margin: 56px auto 0; text-align: left; }
+.rows div { padding: 26px 0; border-top: 1px solid #d2d2d7; display: grid; gap: 6px; }
+@media (min-width: 40rem) { .rows div { grid-template-columns: 15rem 1fr; gap: 24px; } }
+.rows h3 { font-size: 1.5rem; letter-spacing: -.015em; line-height: 1.2; }
+.rows p { color: #6e6e73; font-size: 1.125rem; }
 
-dl { border-top: 1px solid var(--ink); }
-dl div { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
-@media (min-width: 40rem) { dl div { grid-template-columns: 13rem 1fr; gap: 24px; } }
-dt { font: 700 1.125rem var(--serif); }
-dd { color: var(--soft); }
+.people { display: inline-flex; background: #e8e8ed; border-radius: 999px; padding: 4px; margin-top: 40px; max-width: 100%; }
+.people button { width: 52px; height: 44px; min-width: 0; border: 0; border-radius: 999px; background: transparent; color: #1d1d1f; font: 600 1.0625rem inherit; font-family: inherit; cursor: pointer; }
+.people button[aria-pressed="true"] { background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .14); }
+.sum { font-size: clamp(5rem, 22vw, 11rem); font-weight: 700; letter-spacing: -.05em; line-height: 1.05; margin-top: 18px; font-variant-numeric: tabular-nums; }
+#per { color: #6e6e73; font-size: 1.1875rem; min-height: 3.6rem; }
+.terms { max-width: 30rem; margin: 20px auto 0; color: #6e6e73; }
 
-.prices { background: var(--lamp); color: var(--on-lamp); border: 0; }
-.prices .btn { background: var(--on-lamp); color: var(--lamp); }
-.prices .btn:hover { background: #dfe5ff; }
-.prices :focus-visible { outline-color: var(--on-lamp); }
-.sum { font: 700 clamp(4.5rem, 16vw, 8.5rem)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 18px 0 4px; }
-.people { display: grid; grid-template-columns: repeat(6, 1fr); max-width: 30rem; border: 1px solid var(--on-lamp); border-radius: 4px; overflow: hidden; margin-top: 8px; }
-.people button { min-height: 52px; border: 0; border-left: 1px solid var(--on-lamp); background: transparent; color: var(--on-lamp); font: 700 1.125rem var(--serif); cursor: pointer; }
-.people button:first-child { border-left: 0; }
-.people button[aria-pressed="true"] { background: var(--on-lamp); color: var(--lamp); }
-.prices ul { list-style: none; margin: 22px 0 28px; }
-.prices li { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .35); }
-
-ol { padding-left: 1.2em; }
-ol li { padding: 8px 0 8px 6px; }
-ol li::marker { font-family: var(--serif); font-weight: 700; }
-details { border-bottom: 1px solid var(--rule); }
-summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; list-style: none; }
+.faq { max-width: 40rem; margin: 40px auto 0; text-align: left; }
+details { border-bottom: 1px solid #d2d2d7; }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; cursor: pointer; font-size: 1.1875rem; font-weight: 600; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font: 400 1.5rem var(--serif); }
+summary::after { content: "+"; color: #6e6e73; font-weight: 400; font-size: 1.6rem; }
 details[open] summary::after { content: "–"; }
-details p { padding-bottom: 16px; color: var(--soft); }
-footer { border-top: 1px solid var(--ink); padding: 28px 0 calc(36px + env(safe-area-inset-bottom, 0px)); font-size: .9375rem; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+details p { padding-bottom: 20px; color: #6e6e73; }
+footer { background: #f5f5f7; padding: 26px 0 calc(34px + env(safe-area-inset-bottom, 0px)); font-size: .8125rem; color: #6e6e73; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% entry 45%; }
+    @keyframes rise { from { opacity: .2; transform: translateY(50px) scale(.97); } to { opacity: 1; transform: none; } }
+  }
+}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <span class="mark"><img src="icon.svg" alt="">Lumen</span>
-  <nav aria-label="Seite"><a class="wide" href="#preise">Preise</a><a class="wide" href="praesentation.html">Funktionen</a><a href="./">Anmelden</a></nav>
+  <strong>Lumen</strong>
+  <nav aria-label="Seite"><a class="plain" href="#preise">Preise</a><a class="plain" href="praesentation.html">Funktionen</a><a class="pill" href="./">Öffnen</a></nav>
 </div></header>
-
 <main>
-<div class="wrap hero">
-  <div>
-    <h1>Fünf Dinge am Tag, die du nächsten Monat noch weißt.</h1>
-    <p>Lumen gibt dir morgens, mittags und abends kurze Fakten zu Recht, Geld, Gesundheit, Technik und mehr. Danach fragt es nach, in wachsenden Abständen, bis sie sitzen.</p>
-    <a class="btn" href="./">3 Tage gratis ausprobieren</a>
-    <small>Ohne Zahlungsdaten. Es wird nichts abgebucht.</small>
+<section><div class="wrap">
+  <img class="icon" src="icon.svg" alt="">
+  <h1>Wissen,<br>das bleibt.</h1>
+  <p class="lead">Fünf kurze Fakten am Tag. Und Lumen fragt nach, bis sie sitzen.</p>
+  <div class="cta"><a class="pill" href="./">3 Tage gratis</a><a href="#preise">Preise ansehen ›</a></div>
+  <div class="phone" role="img" aria-label="Die Seite „Heute“ in Lumen mit einem Fakt zum Thema Recht">
+    <div class="island"></div>
+    <div class="title">Heute</div><div class="date">Drei Etappen, in deinem Tempo</div>
+    <div class="seg3"><span class="on">Morgen</span><span>Mittag</span><span>Abend</span></div>
+    <div class="fcard"><span class="area">Recht</span><h3>Das Preisschild im Regal ist noch kein Vertrag</h3><p>Ein Preisschild ist meist nur eine Einladung, ein Angebot abzugeben. Du machst es erst an der Kassa.</p><span class="go">Weiter</span></div>
+    <div class="tabbar"><span class="on">Heute</span><span>Üben</span><span>Archiv</span><span>Du</span></div>
   </div>
+</div></section>
+
+<section class="grey"><div class="wrap rise">
+  <h2>Drei kleine Momente.<br>Mehr braucht es nicht.</h2>
+  <p class="lead">Neue Fakten werden über den Tag frei. Was offen bleibt, wartet auf dich.</p>
+  <div class="times"><div><b>7:00</b><span>1 Fakt</span></div><div><b>12:00</b><span>1 Fakt</span></div><div><b>18:00</b><span>3 Fakten</span></div></div>
+  <p class="fine">So ist es voreingestellt. Uhrzeiten und Menge änderst du selbst.</p>
+</div></section>
+
+<section class="black"><div class="wrap">
+  <h2>Hättest du es gewusst?</h2>
+  <p class="lead">Eine echte Frage aus Lumen.</p>
   <div class="quiz">
-    <div class="from">Eine echte Frage aus Lumen. Probier sie.</div>
     <fieldset><legend id="q"></legend><div id="opts"></div></fieldset>
     <div class="answer" id="answer" role="status" aria-live="polite" hidden></div>
   </div>
-</div>
-
-<section><div class="wrap">
-  <h2>Warum du es dir merkst</h2>
-  <p class="soft" style="margin-top:14px">Einmal gelesen ist bald weg. Darum kommt jeder Fakt wieder, und jedes Mal, wenn du richtig liegst, etwas später. Liegst du falsch, kommt er bald noch einmal.</p>
-  <ol class="line" aria-label="Wiederholung nach 1, 3, 7, 14, 30, 60 und 120 Tagen">
-    <li style="left:0%"><b>1</b></li><li class="hide" style="left:7.4%"><b>3</b></li><li style="left:17%"><b>7</b></li><li style="left:27.6%"><b>14</b></li><li style="left:45%"><b>30</b></li><li style="left:67.8%"><b>60</b></li><li style="left:100%"><b>120</b></li>
-  </ol>
-  <p class="soft">Tage bis zur nächsten Frage.</p>
 </div></section>
 
-<section><div class="wrap two">
-  <h2>Was drin ist</h2>
-  <dl>
-    <div><dt>Heute</dt><dd>Neue Fakten in drei Etappen und ein kurzes Quiz zum Vortag. Uhrzeiten und Menge stellst du ein.</dd></div>
-    <div><dt>Aktuell</dt><dd>Die großen Nachrichten der Woche, knapp erklärt.</dd></div>
-    <div><dt>Üben und Nachholen</dt><dd>Fällige Fakten auffrischen oder verpasste Tage in kleinen Portionen nachholen.</dd></div>
-    <div><dt>Archiv und Statistik</dt><dd>Alles Gelesene mit Suche, und du siehst, was schon sitzt.</dd></div>
-    <div><dt>Freundesrunden</dt><dd>Mit einem Code beitreten und sehen, wer diese Woche wie viel gelernt hat. Außerhalb der Runde sieht das niemand.</dd></div>
-    <div><dt>Auf jedem Gerät</dt><dd>iPhone und Android über den Startbildschirm, mit Erinnerungen. Am Computer im Browser.</dd></div>
-  </dl>
+<section><div class="wrap rise">
+  <h2>Je besser du es weißt,<br>desto seltener fragt es.</h2>
+  <p class="lead">Richtig beantwortet, wächst der Abstand. Falsch, kommt der Fakt bald wieder.</p>
+  <div class="days" aria-label="Nach 1, 3, 7, 14, 30, 60 und 120 Tagen"><span>1</span><span>3</span><span>7</span><span>14</span><span>30</span><span>60</span><span>120</span></div>
+  <p class="fine">Tage bis zur nächsten Frage</p>
 </div></section>
 
-<section class="prices" id="preise"><div class="wrap two">
-  <h2>Was es kostet</h2>
-  <div>
-    <p>Für wie viele Personen?</p>
-    <div class="people" id="people" role="group" aria-label="Anzahl Personen"></div>
-    <div class="sum" id="sum" aria-live="polite">7 €</div>
-    <p id="per">pro Monat</p>
-    <ul>
-      <li>Die erste Person zahlt 7 €, jede weitere 5 €. Höchstens 6.</li>
-      <li>Alle haben ihr eigenes Konto und ihren eigenen Lernstand.</li>
-      <li>Monatlich im Voraus per Überweisung. In der Familie überweist eine Person für alle.</li>
-      <li>Aufhören: einfach nicht mehr überweisen.</li>
-    </ul>
-    <a class="btn" href="./">Erst gratis testen</a>
+<section class="grey"><div class="wrap">
+  <h2>Und noch einiges mehr.</h2>
+  <div class="rows">
+    <div class="rise"><h3>Aktuell</h3><p>Die großen Nachrichten der Woche, knapp erklärt.</p></div>
+    <div class="rise"><h3>Üben und Nachholen</h3><p>Fällige Fakten auffrischen oder verpasste Tage in kleinen Portionen nachholen.</p></div>
+    <div class="rise"><h3>Archiv und Statistik</h3><p>Alles Gelesene mit Suche. Du siehst, was schon sitzt.</p></div>
+    <div class="rise"><h3>Freundesrunden</h3><p>Mit einem Code beitreten und vergleichen, wer diese Woche wie viel gelernt hat. Außerhalb der Runde sieht das niemand.</p></div>
+    <div class="rise"><h3>Auf jedem Gerät</h3><p>iPhone und Android über den Startbildschirm, mit Erinnerungen. Am Computer im Browser.</p></div>
   </div>
 </div></section>
 
-<section><div class="wrap two">
-  <h2>So fängst du an</h2>
-  <ol>
-    <li>Lumen öffnen, Konto mit E-Mail und Passwort anlegen, Adresse bestätigen.</li>
-    <li>Die 3 Gratis-Tage beginnen von selbst. Als Familie: unter „Du → Familie“ anlegen und den Code weitergeben.</li>
-    <li>Wenn du bleiben willst, melde dich beim Admin und überweise. Er schaltet dich frei.</li>
-  </ol>
+<section id="preise"><div class="wrap">
+  <h2>Einfacher Preis.<br>Gemeinsam günstiger.</h2>
+  <p class="lead">Für wie viele Personen?</p>
+  <div class="people" id="people" role="group" aria-label="Anzahl Personen"></div>
+  <div class="sum" id="sum" aria-live="polite">7 €</div>
+  <p id="per">pro Monat</p>
+  <div class="cta"><a class="pill" href="./">Erst 3 Tage gratis</a></div>
+  <p class="terms">Die erste Person 7 €, jede weitere 5 €, höchstens 6. Jede mit eigenem Konto. Monatlich im Voraus per Überweisung, in der Familie überweist eine Person für alle.</p>
 </div></section>
 
-<section><div class="wrap two">
-  <h2>Fragen</h2>
-  <div>
-    <details><summary>Verlängert sich etwas von selbst?</summary><p>Nein. Du überweist selbst. Ohne Überweisung wird der Zugang gesperrt.</p></details>
+<section class="grey"><div class="wrap">
+  <h2>So fängst du an.</h2>
+  <p class="lead">Konto anlegen, E-Mail bestätigen, 3 Tage gratis lernen. Wenn du bleiben willst, melde dich beim Admin und überweise.</p>
+  <div class="faq">
+    <details><summary>Verlängert sich etwas von selbst?</summary><p>Nein. Es wird nichts abgebucht. Ohne Überweisung wird der Zugang gesperrt.</p></details>
     <details><summary>Was passiert in einer Pause mit meinem Lernstand?</summary><p>Er bleibt gespeichert. Nach der Freischaltung geht es dort weiter.</p></details>
+    <details><summary>Wie funktioniert die Familie?</summary><p>Unter „Du → Familie“ anlegen und den Code weitergeben.</p></details>
     <details><summary>Kann ich mein Konto löschen?</summary><p>Ja, jederzeit unter „Du → Konto und Daten“.</p></details>
   </div>
 </div></section>
 </main>
-
 <footer><div class="wrap"><a href="./">Lumen öffnen</a><a href="praesentation.html">Alle Funktionen als Präsentation</a></div></footer>
 
 <script>
