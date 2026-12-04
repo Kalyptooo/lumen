@@ -50,7 +50,7 @@ try {
     });
     const res = await fetch(`https://monitoring.googleapis.com/v3/projects/${project}/timeSeries?${q}`, { headers: auth });
     const body = await res.json();
-    if (!res.ok) throw new Error((body.error && (body.error.status || body.error.message)) || 'HTTP ' + res.status);
+    if (!res.ok) throw new Error(body.error ? [body.error.status, body.error.message].filter(Boolean).join(': ') : 'HTTP ' + res.status);
     for (const series of body.timeSeries || []) {
       for (const p of series.points || []) {
         const d = pacificDate(Date.parse(p.interval.startTime));
