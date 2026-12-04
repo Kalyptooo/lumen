@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 /* Wie ein gutes Nachschlagewerk: Linien statt Kacheln, eine Farbe (Lampengelb), keine Verläufe, keine Schatten. */
-:root { --paper: #fcfcfa; --ink: #15140f; --soft: #5f5d55; --rule: #d9d7cf; --lamp: #ffc21f; --on-lamp: #15140f; --right: #17663a; --wrong: #a8241b;
+:root { --paper: #f7f9fc; --ink: #101a33; --soft: #4d5770; --rule: #d3d9e8; --lamp: #2743c4; --on-lamp: #ffffff; --right: #17663a; --wrong: #a8241b;
   --serif: "Iowan Old Style", Charter, "Sitka Text", Cambria, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --paper: #131310; --ink: #f1efe6; --soft: #aeaba0; --rule: #36352e; --right: #6fd596; --wrong: #ff8d82; color-scheme: dark; } }
+@media (prefers-color-scheme: dark) { :root { --paper: #0b1020; --ink: #eef1fa; --soft: #a3adc8; --rule: #27304a; --right: #6fd596; --wrong: #ff8d82; color-scheme: dark; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 66rem; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
@@ -31,8 +31,8 @@ h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
 h3 { font-size: 1.25rem; }
 p { max-width: 62ch; }
 .soft { color: var(--soft); }
-.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--lamp); color: var(--on-lamp); border: 1px solid var(--on-lamp); border-radius: 4px; font-weight: 700; text-decoration: none; }
-.btn:hover { background: #ffd04d; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--lamp); color: var(--on-lamp); border: 1px solid var(--lamp); border-radius: 4px; font-weight: 700; text-decoration: none; }
+.btn:hover { background: #1d34a0; }
 
 .hero { display: grid; gap: 40px; padding-top: 56px; padding-bottom: 64px; }
 @media (min-width: 56rem) { .hero { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } }
@@ -71,8 +71,8 @@ dt { font: 700 1.125rem var(--serif); }
 dd { color: var(--soft); }
 
 .prices { background: var(--lamp); color: var(--on-lamp); border: 0; }
-.prices .btn { background: var(--on-lamp); color: #fff; }
-.prices .btn:hover { background: #33312a; }
+.prices .btn { background: var(--on-lamp); color: var(--lamp); }
+.prices .btn:hover { background: #dfe5ff; }
 .prices :focus-visible { outline-color: var(--on-lamp); }
 .sum { font: 700 clamp(4.5rem, 16vw, 8.5rem)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 18px 0 4px; }
 .people { display: grid; grid-template-columns: repeat(6, 1fr); max-width: 30rem; border: 1px solid var(--on-lamp); border-radius: 4px; overflow: hidden; margin-top: 8px; }
@@ -80,7 +80,7 @@ dd { color: var(--soft); }
 .people button:first-child { border-left: 0; }
 .people button[aria-pressed="true"] { background: var(--on-lamp); color: var(--lamp); }
 .prices ul { list-style: none; margin: 22px 0 28px; }
-.prices li { padding: 9px 0; border-top: 1px solid rgba(21, 20, 15, .3); }
+.prices li { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .35); }
 
 ol { padding-left: 1.2em; }
 ol li { padding: 8px 0 8px 6px; }
