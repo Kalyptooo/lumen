@@ -114,3 +114,10 @@ test('statistics: income, overdue, upcoming, conversion, punctuality', () => {
   assert.ok(!s.perPerson.some((x) => x.uid === 'admin'));
 });
 console.log(n + ' Tests bestanden.');
+test('family prices and codes', () => {
+  assert.deepEqual([0, 1, 2, 6, 9].map(B.familyTotal), [0, 7, 12, 32, 32]);
+  const code = B.makeCode();
+  assert.equal(B.normCode(B.showCode(code).toLowerCase()), code);
+  assert.equal(B.normCode('ABCD-EFG0'), '');
+  assert.equal(B.normCode('kurz'), '');
+});
