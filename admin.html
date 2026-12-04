@@ -1276,23 +1276,11 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
 
   /* ---------- Auslastung: how full the free limits are (measured hourly by tools/usage-report.mjs) ---------- */
   function usageAssess() { return window.LumenUsage ? window.LumenUsage.assess(S.access.usage, personRows().length) : null; }
-  function usageHelp(err) {
-    const disabled = /disabled|has not been used|SERVICE_DISABLED/i.test(err);
-    const P = 'lumen-f76be';
-    const step = function (t, href, label) { return h('li', {}, t, href ? h('a', { href: href, target: '_blank', rel: 'noopener', text: label }) : null); };
-    return h('div', { class: 'card' }, h('h2', { text: 'Einmal freigeben: Zahlen der Datenbank' }),
-      h('p', { class: 'muted', text: 'Wie oft die Datenbank liest und schreibt, kennt nur Google. Lumen darf diese Zahlen noch nicht abrufen. Das gibst du einmal frei, es dauert etwa 2 Minuten. Lumen bekommt dadurch nur Leserechte auf die Zahlen, nichts sonst.' }),
-      h('ol', { class: 'usage-steps' }, disabled ? [
-        step('Öffne ', 'https://console.cloud.google.com/apis/library/monitoring.googleapis.com?project=' + P, 'Cloud Monitoring API'),
-        step('Klicke auf „Aktivieren“.'),
-        step('Danach erscheinen die Zahlen spätestens nach einer Stunde.')
-      ] : [
-        step('Öffne ', 'https://console.cloud.google.com/iam-admin/iam?project=' + P, 'Google Cloud → IAM'),
-        step('Suche die Zeile mit „firebase-adminsdk“ und klicke rechts auf den Stift.'),
-        step('„Weitere Rolle hinzufügen“ → „Monitoring-Betrachter“ (englisch „Monitoring Viewer“) wählen → Speichern.'),
-        step('Danach erscheinen die Zahlen spätestens nach einer Stunde.')
-      ]),
-      h('p', { class: 'hint', text: 'Technische Meldung: ' + err }));
+  /* Google only hands the read/write/delete counts to projects with billing; the Firebase console shows them for free. */
+  function usageHelp() {
+    return h('div', { class: 'card' }, h('h2', { text: 'Lesen, Schreiben und Löschen' }),
+      h('p', { class: 'muted', text: 'Diese Zahlen gibt Google an Lumen nur weiter, wenn eine Zahlungsmethode hinterlegt ist. Bitte keine hinterlegen: In der Firebase-Konsole siehst du sie kostenlos.' }),
+      h('p', {}, h('a', { href: 'https://console.firebase.google.com/project/lumen-f76be/firestore/databases/-default-/usage', target: '_blank', rel: 'noopener', text: 'Nutzung in der Firebase-Konsole öffnen' })));
   }
   function usageView() {
     const a = usageAssess();
@@ -1303,7 +1291,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       h('div', { class: 'card usage-verdict ' + a.verdict.level }, h('h2', { text: a.verdict.title }), h('p', { text: a.verdict.text }),
         a.verdict.note ? h('p', { class: 'hint', text: a.verdict.note }) : null,
         when ? h('p', { class: 'hint', text: 'Gemessen am ' + when + '. ' + a.resetNote }) : null),
-      a.lacksAccess ? usageHelp(a.accessError) : null,
+      a.lacksAccess ? usageHelp() : null,
       h('div', { class: 'card' }, h('h2', { text: 'Grenzen im kostenlosen Tarif' }), a.items.map(function (i) {
         const hasPct = typeof i.pct === 'number';
         return h('div', { class: 'usage-row' },
