@@ -103,6 +103,41 @@ details[open] summary::after { content: "–"; }
 details p { padding-bottom: 20px; color: #6e6e73; }
 footer { background: #f5f5f7; padding: 26px 0 calc(34px + env(safe-area-inset-bottom, 0px)); font-size: .8125rem; color: #6e6e73; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+/* Große Knöpfe zur App, immer wieder auf der Seite. */
+.open { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; min-width: min(100%, 20rem); padding: 0 44px; border-radius: 999px; background: #0071e3; color: #fff; font-size: 1.3125rem; font-weight: 600; }
+.open:hover { background: #0077ed; text-decoration: none; }
+.again { margin-top: 56px; }
+header .wrap { height: 64px; }
+header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.dock { position: sticky; bottom: 0; z-index: 9; padding: 10px 22px calc(12px + env(safe-area-inset-bottom, 0px)); display: none; }
+.dock .open { width: 100%; box-shadow: 0 8px 24px rgba(0, 0, 0, .28); }
+@media (max-width: 40rem) { .dock { display: flex; justify-content: center; } }
+
+/* Hell oder dunkel, so wie das Gerät eingestellt ist. */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  body { background: #000; color: #f5f5f7; }
+  a { color: #2997ff; }
+  a.pill, a.open { color: #fff; }
+  header { background: rgba(0, 0, 0, .75); border-color: #38383a; }
+  header nav a.plain { color: #f5f5f7; }
+  .grey, footer { background: #111113; }
+  .black { background: #1c1c1e; }
+  .black .quiz { background: #000; }
+  .lead, #per, .terms, .rows p, .times span, details p, summary::after, footer { color: #a1a1a6; }
+  .times div, .rows div, details { border-color: #38383a; }
+  .phone { border-color: #3a3a3c; outline-color: #636366; }
+  .people { background: #1c1c1e; }
+  .people button { color: #f5f5f7; }
+  .people button[aria-pressed="true"] { background: #636366; }
+  .days span:nth-child(1) { color: #3a3a3c; }
+  .days span:nth-child(2) { color: #545458; }
+  .days span:nth-child(3) { color: #6e6e73; }
+  .days span:nth-child(4) { color: #8e8e93; }
+  .days span:nth-child(5) { color: #aeaeb2; }
+  .days span:nth-child(6) { color: #d1d1d6; }
+  .days span:nth-child(7) { color: #f5f5f7; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -115,14 +150,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 <body>
 <header><div class="wrap">
   <strong>Lumen</strong>
-  <nav aria-label="Seite"><a class="plain" href="#preise">Preise</a><a class="plain" href="praesentation.html">Funktionen</a><a class="pill" href="./">Öffnen</a></nav>
+  <nav aria-label="Seite"><a class="plain" href="#preise">Preise</a><a class="plain" href="praesentation.html">Funktionen</a><a class="pill" href="./">Lumen öffnen</a></nav>
 </div></header>
 <main>
 <section><div class="wrap">
   <img class="icon" src="icon.svg" alt="">
   <h1>Wissen,<br>das bleibt.</h1>
   <p class="lead">Fünf kurze Fakten am Tag. Und Lumen fragt nach, bis sie sitzen.</p>
-  <div class="cta"><a class="pill" href="./">3 Tage gratis</a><a href="#preise">Preise ansehen ›</a></div>
+  <div class="cta"><a class="open" href="./">Lumen öffnen</a></div>
+  <p class="fine">3 Tage gratis. <a href="#preise">Preise ansehen ›</a></p>
   <div class="phone" role="img" aria-label="Die Seite „Heute“ in Lumen mit einem Fakt zum Thema Recht">
     <div class="island"></div>
     <div class="title">Heute</div><div class="date">Drei Etappen, in deinem Tempo</div>
@@ -137,6 +173,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
   <p class="lead">Neue Fakten werden über den Tag frei. Was offen bleibt, wartet auf dich.</p>
   <div class="times"><div><b>7:00</b><span>1 Fakt</span></div><div><b>12:00</b><span>1 Fakt</span></div><div><b>18:00</b><span>3 Fakten</span></div></div>
   <p class="fine">So ist es voreingestellt. Uhrzeiten und Menge änderst du selbst.</p>
+  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section class="black"><div class="wrap">
@@ -146,6 +183,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
     <fieldset><legend id="q"></legend><div id="opts"></div></fieldset>
     <div class="answer" id="answer" role="status" aria-live="polite" hidden></div>
   </div>
+  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section><div class="wrap rise">
@@ -153,6 +191,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
   <p class="lead">Richtig beantwortet, wächst der Abstand. Falsch, kommt der Fakt bald wieder.</p>
   <div class="days" aria-label="Nach 1, 3, 7, 14, 30, 60 und 120 Tagen"><span>1</span><span>3</span><span>7</span><span>14</span><span>30</span><span>60</span><span>120</span></div>
   <p class="fine">Tage bis zur nächsten Frage</p>
+  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section class="grey"><div class="wrap">
@@ -164,6 +203,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
     <div class="rise"><h3>Freundesrunden</h3><p>Mit einem Code beitreten und vergleichen, wer diese Woche wie viel gelernt hat. Außerhalb der Runde sieht das niemand.</p></div>
     <div class="rise"><h3>Auf jedem Gerät</h3><p>iPhone und Android über den Startbildschirm, mit Erinnerungen. Am Computer im Browser.</p></div>
   </div>
+  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section id="preise"><div class="wrap">
@@ -172,7 +212,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
   <div class="people" id="people" role="group" aria-label="Anzahl Personen"></div>
   <div class="sum" id="sum" aria-live="polite">7 €</div>
   <p id="per">pro Monat</p>
-  <div class="cta"><a class="pill" href="./">Erst 3 Tage gratis</a></div>
+  <div class="cta"><a class="open" href="./">Lumen öffnen</a></div>
+  <p class="fine">Die ersten 3 Tage sind gratis.</p>
   <p class="terms">Die erste Person 7 €, jede weitere 5 €, höchstens 6. Jede mit eigenem Konto. Monatlich im Voraus per Überweisung, in der Familie überweist eine Person für alle.</p>
 </div></section>
 
@@ -185,8 +226,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
     <details><summary>Wie funktioniert die Familie?</summary><p>Unter „Du → Familie“ anlegen und den Code weitergeben.</p></details>
     <details><summary>Kann ich mein Konto löschen?</summary><p>Ja, jederzeit unter „Du → Konto und Daten“.</p></details>
   </div>
+  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 </main>
+<div class="dock"><a class="open" href="./">Lumen öffnen</a></div>
 <footer><div class="wrap"><a href="./">Lumen öffnen</a><a href="praesentation.html">Alle Funktionen als Präsentation</a></div></footer>
 
 <script>
