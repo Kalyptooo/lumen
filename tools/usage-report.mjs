@@ -166,7 +166,7 @@ try {
     const which = a.items.filter((i) => i.level === a.verdict.level).map((i) => i.key).join('-');
     add.push({ key: 'usage-' + a.verdict.level + '-' + which + '-' + pacificDate(now), source: 'auslastung', level: a.verdict.level, title: a.verdict.title, text: a.verdict.text, link: ADMIN + 'usage' });
   }
-  if (a.lacksAccess) add.push({ key: 'usage-access', source: 'auslastung', level: 'info', title: 'Auslastung: Zahlen der Datenbank noch nicht freigegeben', text: 'Einmal freigeben, die Schritte stehen im Tab Auslastung.', link: ADMIN + 'usage' });
+  if (a.lacksAccess) add.push({ key: 'usage-access', source: 'auslastung', level: 'info', title: 'Auslastung: Datenbank-Zahlen nur in der Firebase-Konsole', text: 'Google gibt sie an Lumen nur mit Zahlungsmethode weiter. Bitte keine hinterlegen.', link: ADMIN + 'usage' });
 } catch (e) { console.log('Wächter: ' + e.message); }
 try {
   const m = await (await fetch(SITE + 'data/manifest.json?t=' + now)).json();
