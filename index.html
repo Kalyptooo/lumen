@@ -1897,6 +1897,7 @@ details.more { border-top: .5px solid var(--line); }
         authField('E-Mail', 'email', 'email', 'email'),
         authField('Passwort (mindestens 8 Zeichen)', 'password', 'password', 'new-password'),
         h('p', { class: 'hint', text: 'Lumen speichert deinen Lernstand (gelesene Fakten, Quizantworten, Einstellungen) in einer Datenbank in Frankfurt. Der Admin sieht deinen Lernfortschritt, damit er die Inhalte für alle planen kann. Passwörter sieht niemand.' }),
+        h('p', { class: 'hint' }, 'Mit dem Konto gelten die ', h('a', { href: 'recht.html#agb', text: 'AGB' }), ' und der ', h('a', { href: 'recht.html#datenschutz', text: 'Datenschutz' }), '.'),
         msg, btn(F.busy ? 'Einen Moment …' : 'Konto erstellen', 'primary', function () { authAction('register'); }, F.busy),
         h('div', { class: 'authlinks' }, btn('Ich habe schon ein Konto', 'link', function () { setForm({ mode: 'login', error: '', info: '' }); })));
     }
@@ -1914,7 +1915,8 @@ details.more { border-top: .5px solid var(--line); }
       msg, btn(F.busy ? 'Einen Moment …' : 'Anmelden', 'primary', function () { authAction('login'); }, F.busy),
       h('div', { class: 'authlinks' },
         btn('Konto erstellen', 'link', function () { setForm({ mode: 'register', error: '', info: '' }); }),
-        btn('Passwort vergessen', 'link', function () { setForm({ mode: 'reset', error: '', info: '' }); })));
+        btn('Passwort vergessen', 'link', function () { setForm({ mode: 'reset', error: '', info: '' }); })),
+      h('p', { class: 'hint' }, h('a', { href: 'recht.html', text: 'Impressum, Datenschutz, AGB, Widerruf' })));
   }
   function verifyCard() {
     const F = S.form, u = S.authUser;
@@ -1962,6 +1964,7 @@ details.more { border-top: .5px solid var(--line); }
         row('Verwendungszweck', B.reference(u && u.displayName, u && u.email))) : null,
       h('p', { class: 'text', text: 'Preis: ' + B.euro(B.PRICE) + ' im Monat. In der Familie zahlt jede weitere Person nur ' + B.euro(B.FAMILY_EXTRA) + '.' }),
       h('p', { class: 'hint', text: 'Dein Lernstand bleibt gespeichert. Sobald du freigeschaltet bist, geht es genau dort weiter.' }),
+      h('p', { class: 'hint' }, h('a', { href: 'recht.html#agb', text: 'AGB' }), ' · ', h('a', { href: 'recht.html#widerruf', text: 'Widerruf' }), ' · ', h('a', { href: 'recht.html#impressum', text: 'Impressum' })),
       btn('Familie anlegen oder beitreten', 'secondary', openFamilySheet),
       btn('Erneut prüfen', 'primary', function () { location.reload(); }),
       btn('Abmelden', 'link', signOut),
@@ -3513,7 +3516,8 @@ details.more { border-top: .5px solid var(--line); }
         }),
         btn('Abmelden', 'secondary', signOut),
         btn('Konto löschen', 'link', openDeleteAccount)),
-      h('p', { class: 'hint pad', text: 'Dein Lernstand liegt in einer Datenbank in Frankfurt. Der Admin sieht deinen Fortschritt und deine Fehlermeldungen, kein Passwort.' })
+      h('p', { class: 'hint pad', text: 'Dein Lernstand liegt in einer Datenbank in Frankfurt. Der Admin sieht deinen Fortschritt und deine Fehlermeldungen, kein Passwort.' }),
+      h('p', { class: 'hint pad' }, h('a', { href: 'recht.html', text: 'Impressum, Datenschutz, AGB, Widerruf' }))
     ];
   }
   function download(name, text) {
@@ -3837,5 +3841,6 @@ details.more { border-top: .5px solid var(--line); }
   boot();
 })();
 </script>
+<script src="lumen-legal.js"></script>
 </body>
 </html>

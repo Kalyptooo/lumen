@@ -740,7 +740,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
                 h('span', { text: label }), key === 'reports' && open ? h('span', { class: 'count', text: String(open) }) : null);
             }));
           }),
-          h('div', { class: 'foot' }, h('a', { href: './', text: 'Zur Lernseite' }), h('a', { href: 'info.html', text: 'Werbe-Website' }), h('a', { href: 'praesentation.html', text: 'Präsentation' }),
+          h('div', { class: 'foot' }, h('a', { href: './', text: 'Zur Lernseite' }), h('a', { href: 'info.html', text: 'Werbe-Website' }), h('a', { href: 'praesentation.html', text: 'Präsentation' }), h('a', { href: 'recht.html', text: 'Rechtliches' }),
             h('p', { class: 'group', text: S.user.email }), h('button', { type: 'button', onclick: signOut }, h('span', { text: 'Abmelden' }))))]);
       S.menuNew = false;
     }
@@ -1062,8 +1062,32 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
         S.busy = false; render();
       }, S.busy)));
   }
+  /* Provider details shown on recht.html (publicly readable). */
+  function legalCard() {
+    if (!S.legalForm) S.legalForm = Object.assign({}, S.pub.legal || {});
+    const F = S.legalForm;
+    const field = function (label, key) {
+      return h('label', { class: 'field' }, h('span', { text: label }),
+        h('input', { type: 'text', maxlength: '300', value: F[key] || '', oninput: function (e) { F[key] = e.target.value; } }));
+    };
+    return h('div', { class: 'card' },
+      field('Vor- und Nachname', 'name'), field('Straße und Hausnummer', 'street'), field('PLZ und Ort', 'city'),
+      field('Kontakt-E-Mail', 'email'), field('Telefon', 'phone'), field('Gewerbe, Behörde, WKO, UID oder Kleinunternehmer', 'business'),
+      h('p', { class: 'hint', text: 'Diese Angaben sind für alle im Internet sichtbar. Leere Felder erscheinen auf der Rechtsseite gelb markiert in eckigen Klammern.' }),
+      h('div', { class: 'row' }, btn('Angaben speichern', 'primary', async function () {
+        const legal = {};
+        ['name', 'street', 'city', 'email', 'phone', 'business'].forEach(function (k) { legal[k] = String(F[k] || '').trim().slice(0, 300); });
+        if (!window.confirm('Diese Angaben öffentlich anzeigen?')) return;
+        S.busy = true; render();
+        try {
+          await C.db.doc('config/public').set({ legal: legal, updatedAt: nowISO() }, { merge: true });
+          S.pub.legal = legal; S.legalForm = null; toast('Gespeichert.');
+        } catch (e) { toast('Speichern hat nicht geklappt: ' + errText(e)); }
+        S.busy = false; render();
+      }, S.busy)));
+  }
   function settingsTab() {
-    return [h('h2', { class: 'section-title', text: 'Für alle in der App' }), forAll(), h('h2', { class: 'section-title', text: 'Preise' }), priceCard(), h('h2', { class: 'section-title', text: 'Bezahlung' }), settingsCard()];
+    return [h('h2', { class: 'section-title', text: 'Für alle in der App' }), forAll(), h('h2', { class: 'section-title', text: 'Preise' }), priceCard(), h('h2', { class: 'section-title', text: 'Impressum' }), legalCard(), h('h2', { class: 'section-title', text: 'Bezahlung' }), settingsCard()];
   }
   function systemTab() {
     return [h('h2', { class: 'section-title', text: 'Auslastung' }), usageView(), h('h2', { class: 'section-title', text: 'Neue Fakten' }), weekly()];
@@ -1372,5 +1396,6 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
   boot();
 })();
 </script>
+<script src="lumen-legal.js"></script>
 </body>
 </html>
