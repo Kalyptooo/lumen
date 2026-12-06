@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06T10:11:16.620Z",
+ "updatedAt": "2026-12-06T10:11:56.525Z",
  "days": [
   "2026-11-11",
   "2026-11-12",
@@ -60,7 +60,8 @@
   "2026-11-12",
   "2026-11-15",
   "2026-11-22",
-  "2026-11-29"
+  "2026-11-29",
+  "2026-12-06"
  ],
  "idx": [
   "2026-11-11-0033",
@@ -87,7 +88,7 @@
   "at": "2026-12-06T10:07:41.073Z",
   "added": 35,
   "lastDate": "2027-01-03",
-  "newsDate": null,
-  "notes": ""
+  "newsDate": "2026-12-06",
+  "notes": "35 Fakten für 28.12.2026 bis 03.01.2027 ergänzt (Vorrat bis 03.01.2027), Rubrik Aktuell mit 4 Meldungen aus ORF.at geschrieben (derstandard.at war nicht abrufbar). Keine offenen Fehlermeldungen, keine Admin-Änderungen. Kindersitz-Grenze per Recherche geprüft (Pflicht bis 135 cm), Text bewusst allgemein gehalten."
  }
 }
