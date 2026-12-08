@@ -78,6 +78,12 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'people'])
         && (familyJoin() || familyLeave() || familyRemove()));
       allow delete: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
+      // Each member's small summary (streak, counts, today), readable by the other members of this family only.
+      match /cards/{uid} {
+        allow read: if verified() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
+        allow create, update: if isSelf(uid) && verified() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
+        allow delete: if isSelf(uid) || isAdmin();
+      }
       function changedPeople() { return request.resource.data.people.diff(resource.data.people).affectedKeys(); }
       function familyJoin() {
         return !(request.auth.uid in resource.data.members) && resource.data.members.size() < 6

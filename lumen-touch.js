@@ -77,35 +77,121 @@
   }
   window.LumenTouch = { haptics: haptics, label: label, equip: equip, setEnabled: setEnabled };
 
-  /* Segmented controls follow the finger, like on the iPhone: slide across them and the option under the finger is
-     chosen right away. Only for rows that fit on screen (scrolling rows keep scrolling). */
-  const SEG = '.seg, .filters, .daybar, [data-slide]';
-  let slide = null;
-  const groupKey = function (g) { return g.getAttribute('aria-label') || g.className; };
+  /* Bars you can drag, like on the iPhone: put a finger on a segmented control, a filter row, the stage row or the
+     tab bar and slide. A highlight ("thumb") follows the finger, the option under it lights up, and on release the
+     thumb springs into place and that option is chosen. Steppers (− 3 +) count up or down while you slide sideways.
+     Rows that scroll sideways keep scrolling. */
+  const SEG = '.seg, .filters, .daybar, .tabs, [data-slide]';
+  const SELECTED = '[aria-pressed="true"], [aria-current="page"], [aria-current="true"], .active, .on';
+  let slide = null, step = null;
+  const items = function (g) { return Array.prototype.filter.call(g.children, function (c) { return c.tagName === 'BUTTON' && !c.hidden; }); };
+  const css2 = document.createElement('style');
+  css2.textContent = '.sl-thumb{position:absolute;z-index:0;pointer-events:none;border-radius:inherit;will-change:transform;box-shadow:0 2px 10px rgba(0,0,0,.18)}' +
+    '.sl-on>button{background-color:transparent!important;transition:color .15s}.sl-on>button.sl-hover{color:var(--text,inherit)!important}' +
+    '.sl-ring>button.sl-hover{outline:2px solid var(--brand,#ff9f0a);outline-offset:-2px}' +
+    '.tabs,.stepper{touch-action:none}.seg,.daybar,.filters{touch-action:pan-y}';
+  document.head.appendChild(css2);
+
   document.addEventListener('pointerdown', function (e) {
-    const g = e.isPrimary && e.target.closest ? e.target.closest(SEG) : null;
-    slide = g && g.scrollWidth <= g.clientWidth + 2 ? { x: e.clientX, y: e.clientY, key: groupKey(g), on: false, last: null } : null;
+    slide = null; step = null;
+    if (!e.isPrimary || !e.target.closest) return;
+    const st = e.target.closest('.stepper');
+    if (st) { step = { el: st, x: e.clientX, y: e.clientY, done: 0, on: false }; return; }
+    const g = e.target.closest(SEG);
+    if (!g || g.scrollWidth > g.clientWidth + 2) return;
+    const list = items(g);
+    if (list.length < 2) return;
+    slide = { g: g, list: list, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, hover: null,
+      vertical: list[1].offsetTop > list[0].offsetTop + 4 && Math.abs(list[1].offsetLeft - list[0].offsetLeft) < 4 };
   }, true);
+
+  function startSlide(s) {
+    const g = s.g, sel = s.list.filter(function (b) { return b.matches(SELECTED); })[0];
+    const sample = sel || s.list[0];
+    const bg = sel ? getComputedStyle(sel).backgroundColor : '';
+    const other = s.list.filter(function (b) { return b !== sel; })[0];
+    const otherBg = other ? getComputedStyle(other).backgroundColor : '';
+    s.on = true;
+    if (getComputedStyle(g).position === 'static') { g.style.position = 'relative'; s.posSet = true; }
+    // A sliding thumb where the options sit on a common track; a ring where every option is its own card.
+    if (bg && bg !== 'rgba(0, 0, 0, 0)' && (otherBg === 'rgba(0, 0, 0, 0)' || otherBg === 'transparent')) {
+      const t = document.createElement('i');
+      t.className = 'sl-thumb';
+      t.style.cssText = 'left:' + sample.offsetLeft + 'px;top:' + sample.offsetTop + 'px;width:' + sample.offsetWidth + 'px;height:' + sample.offsetHeight +
+        'px;background:' + bg + ';border-radius:' + getComputedStyle(sample).borderRadius + ';transition:transform .12s ease-out';
+      g.insertBefore(t, g.firstChild);
+      s.thumb = t; s.base = s.vertical ? sample.offsetTop : sample.offsetLeft; s.size = s.vertical ? sample.offsetHeight : sample.offsetWidth;
+      g.classList.add('sl-on');
+    } else g.classList.add('sl-ring');
+    try { g.setPointerCapture(s.id); } catch (err) { /* not needed everywhere */ }
+  }
+  function nearest(s, pos) {
+    let best = s.list[0], dist = Infinity;
+    s.list.forEach(function (b) {
+      if (b.disabled) return;
+      const c = s.vertical ? b.offsetTop + b.offsetHeight / 2 : b.offsetLeft + b.offsetWidth / 2, d = Math.abs(c - pos);
+      if (d < dist) { dist = d; best = b; }
+    });
+    return best;
+  }
   document.addEventListener('pointermove', function (e) {
-    if (!slide || !e.isPrimary) return;
-    const dx = Math.abs(e.clientX - slide.x), dy = Math.abs(e.clientY - slide.y);
-    if (!slide.on) {
-      if (dy > 12 && dy > dx) { slide = null; return; }
-      if (dx < 8) return;
-      slide.on = true;
+    if (step && e.isPrimary) {
+      const dx = e.clientX - step.x, dy = e.clientY - step.y;
+      if (!step.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { step = null; return; } if (Math.abs(dx) < 10) return; step.on = true; }
+      const want = Math.trunc(dx / 26);
+      while (step.done !== want) {
+        const up = want > step.done, btns = step.el.querySelectorAll('button'), b = btns[up ? btns.length - 1 : 0];
+        step.done += up ? 1 : -1;
+        if (b && !b.disabled) b.click();
+        step.el = document.contains(step.el) ? step.el : (document.elementFromPoint(step.x, step.y) || document.body).closest('.stepper') || step.el;
+      }
+      return;
     }
-    const el = document.elementFromPoint(e.clientX, slide.y);
-    const b = el && el.closest ? el.closest('button') : null;
-    const g = b && b.closest(SEG);
-    if (!b || !g || b.disabled || b === slide.last || groupKey(g) !== slide.key) return;
-    slide.last = b;
-    if (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page') return;
-    b.click();
+    const s = slide;
+    if (!s || !e.isPrimary || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y, main = s.vertical ? dy : dx, cross = s.vertical ? dx : dy;
+    if (!s.on) {
+      if (Math.abs(cross) > 12 && Math.abs(cross) > Math.abs(main)) { slide = null; return; }
+      if (Math.abs(main) < 6) return;
+      startSlide(s);
+    }
+    const r = s.g.getBoundingClientRect(), pos = s.vertical ? e.clientY - r.top + s.g.scrollTop : e.clientX - r.left;
+    const b = nearest(s, pos);
+    if (s.thumb) {
+      const first = s.list[0], last = s.list[s.list.length - 1];
+      const lo = s.vertical ? first.offsetTop : first.offsetLeft, hi = s.vertical ? last.offsetTop + last.offsetHeight - s.size : last.offsetLeft + last.offsetWidth - s.size;
+      const at = Math.max(lo - 6, Math.min(hi + 6, pos - s.size / 2));
+      s.thumb.style.transform = (s.vertical ? 'translate3d(0,' : 'translate3d(') + (at - s.base) + 'px' + (s.vertical ? ',0)' : ',0,0)') + ' scale(1.04)';
+    }
+    if (b !== s.hover) {
+      if (s.hover) s.hover.classList.remove('sl-hover');
+      b.classList.add('sl-hover');
+      s.hover = b;
+    }
   }, true);
-  const endSlide = function () {
-    if (slide && slide.on) ignoreClicksUntil = Date.now() + GHOST_MS;
+  document.addEventListener('pointerup', function () {
+    const s = slide;
     slide = null;
-  };
-  document.addEventListener('pointerup', endSlide, true);
-  document.addEventListener('pointercancel', function () { slide = null; }, true);
+    if (step && step.on) ignoreClicksUntil = Date.now() + GHOST_MS;
+    step = null;
+    if (!s || !s.on) return;
+    ignoreClicksUntil = Date.now() + GHOST_MS;
+    const b = s.hover, g = s.g;
+    const finish = function () {
+      if (s.thumb && s.thumb.parentNode) s.thumb.parentNode.removeChild(s.thumb);
+      g.classList.remove('sl-on', 'sl-ring');
+      if (b) b.classList.remove('sl-hover');
+      if (s.posSet) g.style.position = '';
+    };
+    if (s.thumb && b) {
+      // Spring into the chosen slot, then hand over to the real selection.
+      s.thumb.style.transition = 'transform .34s cubic-bezier(.3, 1.3, .5, 1)';
+      s.thumb.style.transform = (s.vertical ? 'translate3d(0,' : 'translate3d(') + ((s.vertical ? b.offsetTop : b.offsetLeft) - s.base) + 'px' + (s.vertical ? ',0)' : ',0,0)');
+      setTimeout(function () { finish(); if (!b.matches(SELECTED)) b.click(); }, 200);
+    } else { finish(); if (b && !b.disabled && !b.matches(SELECTED)) b.click(); }
+  }, true);
+  document.addEventListener('pointercancel', function () {
+    const s = slide; slide = null; step = null;
+    if (s && s.on) { if (s.thumb && s.thumb.parentNode) s.thumb.parentNode.removeChild(s.thumb); s.g.classList.remove('sl-on', 'sl-ring'); if (s.hover) s.hover.classList.remove('sl-hover'); }
+  }, true);
 })();

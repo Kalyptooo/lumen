@@ -706,6 +706,30 @@ details.more { border-top: .5px solid var(--line); }
 .viewtitle, .brand h1 { letter-spacing: -.02em; }
 .card.factcard { background: radial-gradient(110% 70% at 100% 0%, hsl(var(--h) 85% var(--tint-l) / calc(var(--tint-a) * .8)), transparent 60%), var(--surface); }
 
+/* ---------- Deine Leute ---------- */
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: hsl(var(--h) 60% 48%); }
+.avatar.big { width: 64px; height: 64px; font-size: 1.6rem; }
+.plist { display: flex; flex-direction: column; }
+.prow, .friend.tap { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 2px; border: 0; border-bottom: .5px solid var(--line); background: transparent; color: var(--text); text-align: left; font: inherit; }
+.plist .prow:last-child { border-bottom: 0; }
+.prow .grow { flex: 1; min-width: 0; }
+.prow strong { display: block; font-weight: 650; }
+.prow small, .phead small { display: block; color: var(--muted); font-size: .8125rem; }
+small.ok { color: var(--good) !important; font-weight: 600; }
+small.warn { color: var(--warn) !important; }
+.pflame { display: inline-flex; align-items: center; gap: 3px; color: var(--brand); font-weight: 800; font-variant-numeric: tabular-nums; }
+.pflame svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.pflame.off { color: var(--muted); opacity: .6; }
+.friend .wk { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.friend .wk small { font-size: .6875rem; }
+.phead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.phead strong { font-size: 1.375rem; display: block; }
+.ptiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.ptile { background: var(--surface-2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.ptile b { font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ptile span { color: var(--muted); font-size: .75rem; }
+.ptile:first-child b { color: var(--brand); }
+
 /* ---------- device sizes: phone (as above), tablet, computer; phones only upright ---------- */
 .turn { display: none; }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
@@ -2752,12 +2776,12 @@ details.more { border-top: .5px solid var(--line); }
   /* Swipe a sheet down to close it: from the handle or header, or from the content when it is scrolled to the top. */
   function dragToClose(sheet) {
     const panel = sheet.panel;
-    let y0 = null, x0 = 0, dy = 0, t0 = 0, active = false;
+    let y0 = null, x0 = 0, dy = 0, t0 = 0, active = false, samples = [];
     panel.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
       const inBody = sheet.body.contains(e.target);
       if (inBody && (sheet.body.scrollTop > 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
-      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); active = false;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); active = false; samples = [];
     }, { passive: true });
     panel.addEventListener('touchmove', function (e) {
       if (y0 === null) return;
@@ -2768,7 +2792,9 @@ details.more { border-top: .5px solid var(--line); }
         panel.classList.add('dragging');
       }
       dy = Math.max(0, ty);
-      panel.style.transform = 'translateY(' + dy + 'px)';
+      samples.push([e.timeStamp || Date.now(), dy]); if (samples.length > 12) samples.shift();
+      panel.style.transition = 'none';
+      panel.style.transform = 'translateY(' + (ty < 0 ? rubber(ty, 120) : dy) + 'px)';
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     const end = function () {
@@ -2776,12 +2802,19 @@ details.more { border-top: .5px solid var(--line); }
       y0 = null;
       if (!active) return;
       panel.classList.remove('dragging');
-      const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
-      if (dy > Math.min(140, panel.offsetHeight * 0.3) || fast) {
-        panel.style.transform = 'translateY(100%)';
+      const v = speedOf(samples), fast = dy > 24 && v > 0.35;
+      if ((dy > Math.min(140, panel.offsetHeight * 0.3) && v > -0.2) || fast) {
+        const f = fling(panel.offsetHeight - dy, Math.max(0, v));
+        panel.style.transition = 'transform ' + f.ms + 'ms ' + f.curve;
+        panel.style.transform = 'translateY(' + panel.offsetHeight + 'px)';
         tick('single');
-        setTimeout(function () { closeSheet(sheet); }, 180);
-      } else panel.style.transform = '';
+        setTimeout(function () { closeSheet(sheet); }, f.ms - 40);
+      } else {
+        // Spring back with a hint of overshoot, like an iOS sheet.
+        panel.style.transition = 'transform 460ms cubic-bezier(.3, 1.25, .5, 1)';
+        panel.style.transform = '';
+        setTimeout(function () { panel.style.transition = ''; }, 480);
+      }
     };
     panel.addEventListener('touchend', end);
     panel.addEventListener('touchcancel', end);
@@ -3255,18 +3288,116 @@ details.more { border-top: .5px solid var(--line); }
   }
   let friendTimer = 0;
   const circleCodes = function () { return (Array.isArray(settings().circles) ? settings().circles : []).filter(B.normCode); };
+  /* What friends and family see about you: numbers only, never single facts or answers. */
   const myCard = function () {
-    const w = weekStats();
-    return { name: firstName(), streak: w.streak, week: w.week, weekOf: w.monday, learned: w.learned, sure: w.sure, updatedAt: nowISO() };
+    const w = weekStats(), t = today(), y = L.youStats(S.ls.states, S.ls.days, S.priv.stats, t), m = todayModel();
+    const readToday = Object.keys(S.ls.states).filter(function (id) { const st = S.ls.states[id]; return !st.known && L.dateOfISO(st.seenAt) === t; }).length;
+    const stages = m.blocks.filter(function (b) { return b.total > 0; });
+    const lastDay = Object.keys(S.ls.days).filter(function (d) { return d <= t && L.dayCounts(S.ls.days[d]); }).sort().pop() || null;
+    return { name: firstName(), streak: w.streak, best: y.best, week: w.week, weekOf: w.monday, weekDays: y.week, learned: w.learned, sure: w.sure,
+      pct: y.pct, strongest: y.strongest, lastDay: lastDay,
+      today: { day: t, read: readToday, done: stages.filter(function (b) { return b.done; }).length, of: stages.length, quiz: !!dayRec().quizDone },
+      updatedAt: nowISO() };
   };
   function publishFriend() {
-    // Only the people in your own circles see this small summary, no single facts.
-    if (!S.db || !S.uid || !circleCodes().length) return;
+    const fam = B.normCode(settings().family);
+    if (!S.db || !S.uid || (!circleCodes().length && !fam)) return;
     clearTimeout(friendTimer);
     friendTimer = setTimeout(function () {
       const card = myCard();
       circleCodes().forEach(function (code) { S.db.doc('circles/' + code + '/people/' + S.uid).set(card).catch(function () {}); });
+      if (fam) S.db.doc('families/' + fam + '/cards/' + S.uid).set(card).catch(function () {});
     }, 1500);
+  }
+  /* ---------- Deine Leute: everyone from your circles and your family in one list ---------- */
+  function loadPeople(redraw) {
+    const fresh = Date.now() - 60000;
+    circleCodes().forEach(function (code) { if (S.circles[code] && S.circles[code].at < fresh) delete S.circles[code]; if (!S.circles[code]) loadCircle(code, redraw); });
+    const fam = B.normCode(settings().family);
+    if (fam && (!S.famCards || (S.famCards.code !== fam) || S.famCards.at < fresh) && !S.famCardsLoading) {
+      S.famCardsLoading = true;
+      S.db.collection('families/' + fam + '/cards').get().then(function (snap) {
+        S.famCards = { code: fam, at: Date.now(), people: snap.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }) };
+      }, function () { S.famCards = { code: fam, at: Date.now(), people: [] }; }).then(function () { S.famCardsLoading = false; if (redraw) redraw(); });
+    }
+  }
+  function myPeople() {
+    const map = {};
+    const addAll = function (list, from) {
+      (list || []).forEach(function (p) {
+        if (!p || p.uid === S.uid) return;
+        const cur = map[p.uid];
+        if (!cur || String(p.updatedAt || '') > String(cur.updatedAt || '')) map[p.uid] = Object.assign({}, p, { from: uniq(((cur && cur.from) || []).concat([from])) });
+        else cur.from = uniq(cur.from.concat([from]));
+      });
+    };
+    circleCodes().forEach(function (code) { const c = S.circles[code]; if (c && c.people) addAll(c.people, c.name || 'Runde'); });
+    if (S.famCards && S.famCards.code === B.normCode(settings().family)) addAll(S.famCards.people, 'Familie');
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+  /* Today's state of a person, honest about old data: a streak only counts if they learned today or yesterday. */
+  function personNow(p) {
+    const t = today(), y = L.addDays(t, -1), td = p.today && p.today.day === t ? p.today : null;
+    const last = p.lastDay || (p.updatedAt ? L.dateOfISO(p.updatedAt) : null);
+    const streakNow = last && last >= y ? (p.streak || 0) : 0;
+    let text, cls = '';
+    if (td && td.of && td.done >= td.of) { text = 'Heute alles geschafft'; cls = 'ok'; }
+    else if (td && td.read) { text = 'Heute ' + td.read + (td.read === 1 ? ' Fakt' : ' Fakten') + ' gelernt'; cls = 'ok'; }
+    else if (last === y) { text = 'Heute noch nicht, gestern schon'; cls = 'warn'; }
+    else if (last) { const n = L.diffDays(t, last); text = n >= 0 && n < 400 ? 'Zuletzt vor ' + n + ' Tagen' : 'Länger nicht da'; }
+    else text = 'Noch nicht gestartet';
+    return { text: text, cls: cls, streak: streakNow, week: p.weekOf === L.addDays(t, -((new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7)) ? (p.week || 0) : 0 };
+  }
+  const hueOf = function (str) { let n = 0; String(str || '').split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 360; }); return n; };
+  function avatar(name, big) { return h('span', { class: 'avatar' + (big ? ' big' : ''), style: '--h:' + hueOf(name), text: (String(name || '?').trim().charAt(0) || '?').toUpperCase() }); }
+  function personRow(p) {
+    const now = personNow(p);
+    return h('button', { class: 'prow', type: 'button', onclick: function () { openPerson(p); } }, avatar(p.name),
+      h('div', { class: 'grow' }, h('strong', { text: p.name || 'Jemand' }), h('small', { class: now.cls, text: now.text })),
+      h('span', { class: 'pflame' + (now.streak ? '' : ' off'), html: ICON.flame + '<b>' + now.streak + '</b>' }));
+  }
+  function peopleList(limit) {
+    const list = myPeople().sort(function (a, b) {
+      const A = personNow(a), Bn = personNow(b);
+      return (Bn.cls === 'ok') - (A.cls === 'ok') || Bn.streak - A.streak || (b.learned || 0) - (a.learned || 0);
+    });
+    return limit ? list.slice(0, limit) : list;
+  }
+  function openPerson(p) {
+    openSheet(p.name || 'Jemand', function () {
+      const now = personNow(p), t = today(), days = Array.isArray(p.weekDays) ? p.weekDays : null;
+      const monday = L.addDays(t, -((new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7));
+      const sameWeek = p.weekOf === monday, max = days ? Math.max.apply(null, days.concat([1])) : 1;
+      const area = p.strongest && L.AREA_BY_KEY[p.strongest] ? L.AREA_BY_KEY[p.strongest].short : null;
+      const tile = function (num, label) { return h('div', { class: 'ptile' }, h('b', { text: String(num) }), h('span', { text: label })); };
+      return [
+        h('div', { class: 'phead' }, avatar(p.name, true), h('div', {}, h('strong', { text: p.name || 'Jemand' }), h('small', { class: now.cls, text: now.text }),
+          h('small', { text: (p.from || []).join(' · ') }))),
+        h('div', { class: 'ptiles' },
+          tile(now.streak, now.streak === 1 ? 'Tag in Folge' : 'Tage in Folge'),
+          tile(p.best || now.streak, 'Rekord'),
+          tile(now.week, 'diese Woche'),
+          tile(p.learned || 0, 'gelernt'),
+          tile(p.sure || 0, 'sitzen sicher'),
+          tile(p.pct == null ? '–' : p.pct + ' %', 'Trefferquote')),
+        days && sameWeek ? h('div', { class: 'section' }, h('p', { class: 'kicker', text: 'Diese Woche' }),
+          h('div', { class: 'weekbars' }, days.map(function (n, i) {
+            const d = L.addDays(monday, i);
+            return h('div', { class: 'wb' + (d === t ? ' now' : '') + (d > t ? ' later' : '') + (n ? ' on' : '') }, h('em', { text: n ? String(n) : '' }),
+              h('span', { class: 'col' }, h('i', { style: 'height:' + (n ? Math.max(10, Math.round(100 * n / max)) : 0) + '%' })), h('small', { text: 'MDMDFSS'.charAt(i) }));
+          }))) : null,
+        area ? h('p', { class: 'hint', text: 'Stärkster Bereich: ' + area }) : null,
+        h('p', { class: 'hint', text: 'Zuletzt aktualisiert: ' + (p.updatedAt ? new Date(p.updatedAt).toLocaleString('de-AT', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'unbekannt') + '. Du siehst nur Zahlen, keine einzelnen Fakten oder Antworten.' })
+      ];
+    });
+  }
+  function peopleHub(redraw) {
+    loadPeople(redraw);
+    const list = peopleList(), learnedToday = list.filter(function (p) { return personNow(p).cls === 'ok'; }).length;
+    if (!list.length) return null;
+    return h('div', { class: 'section' }, h('div', { class: 'weekline' }, h('b', { text: 'Deine Leute heute' }),
+      h('span', { text: learnedToday + ' von ' + list.length + ' haben schon gelernt' })),
+      h('div', { class: 'plist' }, list.map(personRow)));
   }
   const groupError = function (e) {
     toast(e && e.code === 'permission-denied' ? 'Das ist gerade noch nicht freigeschaltet. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Bist du online?');
@@ -3300,9 +3431,9 @@ details.more { border-top: .5px solid var(--line); }
     if (loadingCircles[code]) return;
     loadingCircles[code] = true;
     Promise.all([S.db.doc('circles/' + code).get(), S.db.collection('circles/' + code + '/people').get()]).then(function (got) {
-      S.circles[code] = { gone: !got[0].exists, name: got[0].exists ? got[0].data().name : '', owner: got[0].exists ? got[0].data().owner : '',
+      S.circles[code] = { at: Date.now(), gone: !got[0].exists, name: got[0].exists ? got[0].data().name : '', owner: got[0].exists ? got[0].data().owner : '',
         people: got[1].docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }) };
-    }).catch(function () { S.circles[code] = { error: true, people: [] }; }).then(function () { loadingCircles[code] = false; if (redraw) redraw(); });
+    }).catch(function () { S.circles[code] = { at: Date.now(), error: true, people: [] }; }).then(function () { loadingCircles[code] = false; if (redraw) redraw(); });
   }
   function joinCircle(code, redraw) {
     return groupAction(async function () {
@@ -3367,11 +3498,13 @@ details.more { border-top: .5px solid var(--line); }
     return h('div', { class: 'section' }, h('h3', { text: c.name }),
       h('div', { class: 'weekline' }, h('b', { text: 'Gemeinsam diese Woche' }), h('span', { text: total + (total === 1 ? ' Fakt' : ' Fakten') + ' gelernt von ' + list.length + (list.length === 1 ? ' Person' : ' Personen') })),
       h('div', { class: 'friends' }, list.map(function (f, i) {
-        return h('div', { class: 'friend' + (f.uid === S.uid ? ' me' : '') },
-          h('span', { class: 'rank', text: String(i + 1) }),
+        const now = f.uid === S.uid ? { streak: f.streak, text: (f.learned || 0) + ' gelernt', cls: '' } : personNow(f);
+        return h(f.uid === S.uid ? 'div' : 'button', { class: 'friend' + (f.uid === S.uid ? ' me' : ' tap'), type: f.uid === S.uid ? null : 'button',
+          onclick: f.uid === S.uid ? null : function () { openPerson(Object.assign({ from: [c.name] }, f)); } },
+          h('span', { class: 'rank', text: String(i + 1) }), avatar(f.uid === S.uid ? (firstName() || 'Du') : f.name),
           h('div', {}, h('strong', { text: f.uid === S.uid ? 'Du' : (f.name || 'Jemand') }),
-            h('small', { text: (f.streak ? f.streak + (f.streak === 1 ? ' Tag' : ' Tage') + ' in Folge · ' : '') + (f.learned || 0) + ' gelernt' })),
-          h('b', { text: String(f.week || 0) }));
+            h('small', { class: now.cls, text: (now.streak ? now.streak + (now.streak === 1 ? ' Tag' : ' Tage') + ' in Folge · ' : '') + now.text })),
+          h('span', { class: 'wk' }, h('b', { text: String(f.week || 0) }), h('small', { text: 'Woche' })));
       })),
       h('p', { class: 'hint', text: 'Einladungscode: ' + B.showCode(code) }),
       ibtn(ICON.share, 'Freunde einladen', 'primary', function () { shareCode('meine Lern-Runde', code); }),
@@ -3380,10 +3513,10 @@ details.more { border-top: .5px solid var(--line); }
   function friendsView(redraw) {
     const codes = circleCodes();
     const name = h('input', { id: 'circleName', type: 'text', maxlength: '30', placeholder: 'Zum Beispiel: WG, Büro, Klasse' });
-    return [
+    return [peopleHub(redraw),
       h('div', { class: 'section' },
-        h('p', { class: 'lead', text: 'In einer Runde seht ihr euch gegenseitig: Wer hat diese Woche wie viel gelernt?' }),
-        h('p', { class: 'hint', text: 'Nur wer in deiner Runde ist, sieht deinen Vornamen, deine Serie und die Anzahl gelernter Fakten. Keine Antworten, keine einzelnen Fakten.' }),
+        h('p', { class: 'lead', text: 'In einer Runde seht ihr euch gegenseitig: wer heute schon gelernt hat, Serien, Wochen und Trefferquote. Tipp auf eine Person für alle Details.' }),
+        h('p', { class: 'hint', text: 'Nur wer in deiner Runde oder Familie ist, sieht deinen Vornamen und deine Zahlen (Serie, gelernte Fakten, Woche, Trefferquote). Keine Antworten, keine einzelnen Fakten.' }),
         firstName() ? null : h('div', { class: 'stack' }, h('p', { class: 'hint', text: 'Damit dich die anderen erkennen, trag deinen Vornamen ein.' }), nameField(redraw)))
     ].concat(codes.map(function (c) { return circleCard(c, redraw); })).concat([
       h('div', { class: 'section' }, codeForm('circleCode', 'Code von Freunden', 'Runde beitreten', function (c) { joinCircle(c, redraw); })),
@@ -3435,6 +3568,7 @@ details.more { border-top: .5px solid var(--line); }
     if (!window.confirm(own ? (owner ? 'Familie auflösen?' : 'Familie verlassen?') : 'Aus der Familie entfernen?')) return;
     groupAction(async function () {
       const ref = S.db.doc('families/' + f.code);
+      if (own) await S.db.doc('families/' + f.code + '/cards/' + uid).delete().catch(function () {});
       if (own && owner) await ref.delete();
       else {
         const s = await ref.get(), d = s.data(), people = Object.assign({}, d.people);
@@ -3461,10 +3595,19 @@ details.more { border-top: .5px solid var(--line); }
         f.gone ? btn('In Ordnung', 'secondary', function () { writePriv('settings', { family: '' }); S.family = null; redraw(); }) : btn('Erneut versuchen', 'secondary', function () { S.family = null; redraw(); }))];
     }
     const n = f.members.length, owner = f.owner === S.uid;
+    loadPeople(redraw);
     return [price,
       h('div', { class: 'section' }, h('div', { class: 'weekline' }, h('b', { text: B.euro(B.familyTotal(n)) + ' im Monat' }), h('span', { text: n + ' von ' + B.FAMILY_MAX + ' Personen' })),
         h('div', { class: 'friends' }, f.members.map(function (uid, i) {
           const p = (f.people || {})[uid] || {};
+          const card = uid !== S.uid && S.famCards && S.famCards.people.filter(function (x) { return x.uid === uid; })[0];
+          if (card) {
+            const now = personNow(card);
+            return h('button', { class: 'friend tap', type: 'button', onclick: function () { openPerson(Object.assign({ from: ['Familie'] }, card, { name: card.name || p.name || p.email })); } },
+              h('span', { class: 'rank', text: String(i + 1) }), avatar(card.name || p.name || p.email),
+              h('div', {}, h('strong', { text: card.name || p.name || p.email || 'Jemand' }), h('small', { class: now.cls, text: now.text })),
+              h('span', { class: 'pflame' + (now.streak ? '' : ' off'), html: ICON.flame + '<b>' + now.streak + '</b>' }));
+          }
           return h('div', { class: 'friend' + (uid === S.uid ? ' me' : '') }, h('span', { class: 'rank', text: String(i + 1) }),
             h('div', {}, h('strong', { text: uid === S.uid ? 'Du' : (p.name || p.email || 'Jemand') }), h('small', { text: uid === f.owner ? 'bezahlt für alle' : p.email || '' })),
             owner && uid !== S.uid ? btn('Entfernen', 'link', function () { removeFromFamily(uid, redraw); }) : h('b', { text: B.euro(uid === f.owner ? B.PRICE : B.FAMILY_EXTRA) }));
@@ -3501,6 +3644,7 @@ details.more { border-top: .5px solid var(--line); }
             const fam = B.normCode(settings().family);
             if (fam) {
               try {
+                await del('families/' + fam + '/cards/' + S.uid);
                 const ref = S.db.doc('families/' + fam), d = (await ref.get()).data();
                 if (d && d.owner === S.uid) await ref.delete();
                 else if (d) { const people = Object.assign({}, d.people); delete people[S.uid]; await ref.set(Object.assign({}, d, { members: d.members.filter(function (m) { return m !== S.uid; }), people: people })); }
@@ -3645,7 +3789,10 @@ details.more { border-top: .5px solid var(--line); }
       return h('button', { class: 'choice', type: 'button', onclick: fn }, h('span', { class: 'navicon big', html: icon }),
         h('div', {}, h('strong', { text: title }), h('small', { text: sub })), h('span', { class: 'chev', html: ICON.next }));
     };
-    return h('section', { class: 'card stat', 'data-key': 'st-together' }, h('p', { class: 'kicker', text: 'Gemeinsam lernen' }),
+    if (n || fam) loadPeople(render);
+    const top = peopleList(4);
+    return h('section', { class: 'card stat', 'data-key': 'st-together' }, h('p', { class: 'kicker', text: top.length ? 'Deine Leute' : 'Gemeinsam lernen' }),
+      top.length ? h('div', { class: 'plist' }, top.map(personRow)) : null,
       h('div', { class: 'choices' },
         choice(ICON.people, 'Freunde', n ? (n === 1 ? 'In einer Runde' : 'In ' + n + ' Runden') : 'Serien vergleichen und anspornen', function () { openYou('friends'); }),
         choice(ICON.house, 'Familie', fam ? 'Du bist dabei' : 'Jede weitere Person nur ' + B.euro(B.FAMILY_EXTRA) + ' im Monat', function () { openYou('family'); })));
@@ -3906,6 +4053,24 @@ details.more { border-top: .5px solid var(--line); }
     if (!t || t.disabled || t.closest('.haptic, .hx')) return;
     tick('single');
   }, true);
+  /* iOS-like motion after letting go: the page keeps the speed of the finger and then glides to a soft stop.
+     The curve's start slope equals the finger speed, so there is no jolt between dragging and gliding. */
+  function fling(dist, v) {
+    dist = Math.max(1, Math.abs(dist)); v = Math.max(0, v);
+    const ms = Math.round(v > 0.25 ? Math.max(240, Math.min(460, dist / v * 2.4)) : 420);
+    const slope = v * ms / dist, x1 = 0.18, y1 = Math.max(0.18, Math.min(1, x1 * slope));
+    return { ms: ms, curve: 'cubic-bezier(' + x1 + ',' + y1.toFixed(3) + ',.22,1)' };
+  }
+  /* Resistance past the edge, the same formula iOS uses for rubber-banding. */
+  function rubber(d, size) { const a = Math.abs(d); return Math.sign(d) * (1 - 1 / (a * 0.55 / size + 1)) * size; }
+  /* Finger speed in px/ms over the last ~90 ms of samples [[time, pos], ...]. */
+  function speedOf(samples) {
+    const last = samples[samples.length - 1];
+    if (!last) return 0;
+    let first = last;
+    for (let i = samples.length - 1; i >= 0 && last[0] - samples[i][0] <= 90; i--) first = samples[i];
+    return last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;
+  }
   /* Swipe left or right to move between the tabs (or back from a Du sub-page). Like on iOS, the next page
      slides in right beside the current one and both follow the finger; release far or fast enough to switch,
      otherwise both spring back. */
@@ -3946,8 +4111,8 @@ details.more { border-top: .5px solid var(--line); }
       p.hidden = false;
       s.peer = p; s.peerTab = to; s.peerDir = dir; S.swipePeer = p; p.owner = s;
     };
-    const place = function (s, d, ms) {
-      const tr = ms ? 'transform ' + ms + 'ms ' + ease + ', opacity ' + ms + 'ms ' + ease : 'none';
+    const place = function (s, d, ms, curve) {
+      const tr = ms ? 'transform ' + ms + 'ms ' + (curve || ease) + ', opacity ' + ms + 'ms ' + (curve || ease) : 'none';
       s.el.style.transition = tr;
       s.el.style.transform = d ? 'translate3d(' + d + 'px,0,0)' : '';
       if (s.peer) {
@@ -3974,22 +4139,22 @@ details.more { border-top: .5px solid var(--line); }
       }
       const d = x - g.x0;
       g.dx = d;
-      g.samples.push([Date.now(), d]);
-      if (g.samples.length > 5) g.samples.shift();
+      g.samples.push([e.timeStamp || Date.now(), d]);
+      if (g.samples.length > 12) g.samples.shift();
       if (!motion()) return;
       const to = target(d), dir = d < 0 ? 1 : -1;
       preparePeer(g, to, dir);
-      place(g, to ? d : d * 0.25, 0);
+      place(g, to ? d : rubber(d, g.width), 0);
       g.el.style.opacity = to === 'back' ? String(1 - Math.min(0.5, Math.abs(d) / g.width * 0.6)) : '';
     }, { passive: true });
     const end = function () {
       const s = g;
       g = null;
       if (!s || s.lock !== 'h') return;
-      const first = s.samples[0], last = s.samples[s.samples.length - 1];
-      const v = first && last && last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;
+      const v = speedOf(s.samples);
       const to = target(s.dx);
-      const go = !!to && (Math.abs(s.dx) > s.width * 0.3 || (Math.abs(s.dx) > 40 && Math.abs(v) > 0.35 && Math.sign(v) === Math.sign(s.dx)));
+      const go = !!to && ((Math.abs(s.dx) > s.width * 0.4 && !(Math.abs(v) > 0.2 && Math.sign(v) !== Math.sign(s.dx))) ||
+        (Math.abs(s.dx) > 24 && Math.abs(v) > 0.3 && Math.sign(v) === Math.sign(s.dx)));
       const el = s.el;
       if (!motion()) {
         if (go && to === 'back') openYou(null);
@@ -3997,15 +4162,16 @@ details.more { border-top: .5px solid var(--line); }
         return;
       }
       if (!go) {
-        place(s, 0, 300);
+        const back = fling(s.dx, Math.sign(v) === -Math.sign(s.dx) ? Math.abs(v) : 0);
+        place(s, 0, back.ms, back.curve);
         el.style.opacity = '';
-        setTimeout(function () { reset(el); dropPeer(s); }, 320);
+        setTimeout(function () { reset(el); dropPeer(s); }, back.ms + 20);
         return;
       }
       tick('single');
       const full = to === 'back' ? s.width : s.width + GAP;
-      const ms = Math.round(Math.max(170, Math.min(320, (full - Math.abs(s.dx)) / Math.max(0.9, Math.abs(v)) * 1.4)));
-      place(s, Math.sign(s.dx) * full, ms);
+      const f = fling(full - Math.abs(s.dx), Math.sign(v) === Math.sign(s.dx) ? Math.abs(v) : 0), ms = f.ms;
+      place(s, Math.sign(s.dx) * full, ms, f.curve);
       if (to === 'back') el.style.opacity = '0.4';
       setTimeout(function () {
         if (to === 'back') { reset(el); openYou(null); return; }
