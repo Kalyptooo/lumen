@@ -68,16 +68,32 @@
         },
         set: function (data, opts) {
           if (!allowed(path)) return Promise.reject(err('permission-denied'));
-          store[path] = opts && opts.merge ? merge(store[path], clone(data)) : clone(data);
+          store[path] = opts && (opts.merge || opts.mergeFields) ? merge(store[path], clone(data)) : clone(data);
           save();
           return delay().then(notify);
         },
-        delete: function () { delete store[path]; save(); return delay().then(notify); }
+        delete: function () { delete store[path]; save(); return delay().then(notify); },
+        onSnapshot: function (next, onErr) {
+          if (!allowed(path)) { setTimeout(function () { if (onErr) onErr(err('permission-denied')); }, 60); return function () {}; }
+          const l = function () { const d = clone(store[path]); next({ exists: d !== undefined, id: path.split('/').pop(), data: function () { return d; }, metadata: { fromCache: false } }); };
+          listeners.push(l);
+          setTimeout(l, 60);
+          return function () { const i = listeners.indexOf(l); if (i !== -1) listeners.splice(i, 1); };
+        }
       };
     },
     collection: function (path) {
       return {
         get: function () { return allowed(path) ? delay(snapOfCollection(path)) : Promise.reject(err('permission-denied')); },
+        // Only ">=" on the document id (page views of the last days) is needed.
+        where: function (field, op, value) {
+          return { get: function () {
+            const snap = snapOfCollection(path);
+            snap.docs = snap.docs.filter(function (d) { return d.id >= value; });
+            snap.size = snap.docs.length;
+            return delay(snap);
+          } };
+        },
         onSnapshot: function (a, b, c) {
           const next = typeof a === 'function' ? a : b, onErr = typeof a === 'function' ? b : c;
           if (!allowed(path)) { setTimeout(function () { onErr(err('permission-denied')); }, 60); return function () {}; }
@@ -108,6 +124,11 @@
     const opsDay = 'd' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
     store['members/other-2'].ops = { xtest123: {} };
     store['members/other-2'].ops.xtest123[opsDay] = { r: 812, w: 64, d: 2 };
+    const nowIso = new Date().toISOString(), vday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna' }).format(new Date());
+    store['chats/other-2'] = { name: 'Anna', email: 'anna@example.com', lastAt: nowIso, lastFrom: 'u', notify: 'admin',
+      msgs: [{ from: 'u', text: 'Hallo! Wie kann ich die Erinnerungen am Abend später stellen?', at: nowIso }] };
+    store['inbox/q1'] = { text: 'Gibt es Lumen auch für Schulklassen?', contact: 'lehrerin@example.com', page: 'info', notified: true };
+    store['stats/' + vday] = { app: 14, info: 9, recht: 2, chat: 3 };
     store['digest/other-2'] = { activeDays: [new Date().toISOString().slice(0, 10)], practiceDays: [new Date().toISOString().slice(0, 10)], seenCount: 12, streak: 2, lastDay: '2026-11-10', knownIds: ['2026-11-11-1'],
       areaAccuracy: { geld: { read: 3, answered: 4, pct: 75 } }, reports: [{ factId: '2026-11-12-2', note: 'Zahl stimmt nicht', reportedAt: '2026-11-11T08:00:00.000Z' }], updatedAt: '2026-11-10T19:00:00.000Z' };
     save();

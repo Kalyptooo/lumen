@@ -666,3 +666,32 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('Logik: ' + passed + ' Tests bestanden');
+
+// Serie mit Schutztagen und Reihenfolge "Zuerst Neues"
+{
+  const day = (d) => ({ blocksDone: ['morgen'] });
+  const days = {};
+  // 8 learning days (Nov 20 to 27), one missed day (Nov 28), learned Nov 29 and 30; today Dec 1 not yet.
+  for (let i = 20; i <= 27; i += 1) days['2026-11-' + i] = day();
+  days['2026-11-29'] = day(); days['2026-11-30'] = day();
+  let si = L.streakInfo(days, '2026-12-01');
+  eq([si.streak, si.atRisk, si.doneToday, si.bridged], [10, true, false, ['2026-11-28']]);
+  eq(si.freezes, 0);
+  days['2026-12-01'] = day();
+  si = L.streakInfo(days, '2026-12-01');
+  eq([si.streak, si.atRisk, si.milestone], [11, false, false]);
+  // Without a protection day (fewer than 7 days before the gap) the streak starts again.
+  const short = { '2026-11-25': day(), '2026-11-26': day(), '2026-11-28': day() };
+  eq(L.streakInfo(short, '2026-11-28').streak, 1);
+  eq(L.streak(short, '2026-11-29'), 1);
+  // Two missed days in a row can be bridged only with two protection days (14 learning days).
+  const two = {};
+  for (let i = 1; i <= 7; i += 1) two['2026-11-0' + i] = day();
+  two['2026-11-10'] = day();
+  eq(L.streakInfo(two, '2026-11-10').streak, 1);
+  eq(L.streakInfo({ '2026-11-28': day(), '2026-11-29': day(), '2026-11-30': day() }, '2026-11-30').milestone, true);
+  const m = { blocks: [{ block: 'morgen', total: 1, done: false, unlocked: true }] };
+  eq(L.nextStep(m, { quiz: 4, newFirst: true }), { type: 'stage', block: 'morgen' });
+  eq(L.nextStep(m, { quiz: 4 }), { type: 'quiz', count: 4 });
+  console.log('ok  Serie und Reihenfolge');
+}
