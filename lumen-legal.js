@@ -14,12 +14,12 @@
   const link = document.createElement('a');
   link.href = 'recht.html#datenschutz';
   link.textContent = 'Datenschutz';
-  link.style.color = '#6cb6ff';
+  link.style.cssText = 'color:#ffb340;padding:6px 0;text-underline-offset:2px';
   text.appendChild(link);
   const ok = document.createElement('button');
   ok.type = 'button';
   ok.textContent = 'Verstanden';
-  ok.style.cssText = 'min-height:44px;width:100%;border:0;border-radius:999px;background:#0071e3;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer';
+  ok.style.cssText = 'min-height:44px;width:100%;border:0;border-radius:999px;background:#ff9f0a;color:#000;font:700 15px system-ui,sans-serif;cursor:pointer';
   ok.onclick = function () { try { localStorage.setItem(KEY, '1'); } catch (e) {} bar.remove(); };
   bar.append(text, ok);
   document.body.appendChild(bar);

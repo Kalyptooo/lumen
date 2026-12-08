@@ -441,6 +441,7 @@ body { -webkit-font-smoothing: antialiased; }
 .chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .areaselect { border: 0; min-height: 44px; }
 .areaselect.on { background-color: var(--accent); color: var(--on-accent); }
+.chips .areaselect { flex: 1 1 0; min-width: 0; max-width: 12rem; padding-left: 12px; padding-right: 28px; text-overflow: ellipsis; background-position: right 13px center, right 8px center; }
 .dayhead { margin: 20px 6px 8px; font-weight: 600; }
 #archiveList .item { position: relative; padding: 12px 14px; border: 0; background: var(--surface); }
 #archiveList .dayhead + .item { border-top-left-radius: 18px; border-top-right-radius: 18px; }
@@ -674,6 +675,7 @@ details.more { border-top: .5px solid var(--line); }
 :root { --on-brand: #ffffff; --tint-l: 45%; --tint-a: .14; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-brand: #000000; --tint-l: 62%; --tint-a: .2; } }
 :root[data-theme="dark"], :root[data-theme="black"] { --on-brand: #000000; --tint-l: 62%; --tint-a: .2; }
+.card .bar.tinted i { background: hsl(var(--hue) 62% var(--tint-l)); }
 .btn.primary { background: var(--brand); color: var(--on-brand); font-weight: 700; }
 .btn.primary[disabled] { opacity: .45; }
 .card.hero { position: relative; overflow: hidden; gap: 8px; padding: 22px 20px 20px;
@@ -707,7 +709,7 @@ details.more { border-top: .5px solid var(--line); }
 .card.factcard { background: radial-gradient(110% 70% at 100% 0%, hsl(var(--h) 85% var(--tint-l) / calc(var(--tint-a) * .8)), transparent 60%), var(--surface); }
 
 /* ---------- Deine Leute ---------- */
-.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: hsl(var(--h) 60% 48%); }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(160deg, hsl(var(--h) 58% 46%), hsl(var(--h) 62% 34%)); text-shadow: 0 1px 1px rgba(0,0,0,.18); }
 .avatar.big { width: 64px; height: 64px; font-size: 1.6rem; }
 .plist { display: flex; flex-direction: column; }
 .prow, .friend.tap { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 2px; border: 0; border-bottom: .5px solid var(--line); background: transparent; color: var(--text); text-align: left; font: inherit; }
@@ -1526,6 +1528,8 @@ small.warn { color: var(--warn) !important; }
     return h('span', { class: 'chip area', style: '--hue:' + st[0], html: svg(st[1]) + '<span></span>' }, a ? (short ? a.short : a.name) : key);
   }
   function areaDot(key) { return h('span', { class: 'adot', style: '--hue:' + ((AREA_STYLE[key] || [160])[0]), 'aria-hidden': 'true' }); }
+  /* "1 Fakt", "2 Fakten": the number with the right word. */
+  const plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
   const QUIZ_TITLE = { vortag: 'Wiederholung', refresh: 'Auffrischen', random: 'Zufällig üben' };
 
   const S = {
@@ -1965,7 +1969,7 @@ small.warn { color: var(--warn) !important; }
     if (leaving ? (age < 10 * 60000 || !(C.ops && C.ops.dirty())) : age < 30 * 60000) return;
     memberAt = Date.now();
     const u = S.authUser;
-    const data = { email: u.email || '', name: u.displayName || '', lastSeen: today(), lastSeenAt: nowISO() };
+    const data = { email: u.email || '', name: String(u.displayName || '').slice(0, 40), lastSeen: today(), lastSeenAt: nowISO() };
     const fields = Object.keys(data);
     let days = null;
     if (C.ops) { days = C.ops.days(); data.ops = {}; data.ops[C.ops.device()] = days; fields.push('ops.' + C.ops.device()); }
@@ -2257,7 +2261,7 @@ small.warn { color: var(--warn) !important; }
         line = L.formatDay(today(), { long: true });
       } else if (S.tab === 'practice') {
         const due = refreshIds().length;
-        line = L.learnedCount(S.ls.states) + ' Fakten gelernt' + (due ? ' · ' + due + ' fällig' : '');
+        line = plural(L.learnedCount(S.ls.states), 'Fakt', 'Fakten') + ' gelernt' + (due ? ' · ' + due + ' fällig' : '');
       } else if (S.tab === 'archive') line = 'Alles, was du schon gelesen hast';
       else if (!S.youPage) {
         const learned = L.learnedCount(S.ls.states);
@@ -3336,6 +3340,19 @@ small.warn { color: var(--warn) !important; }
     }, 1500);
   }
   /* ---------- Deine Leute: everyone from your circles and your family in one list ---------- */
+  /* Other people write their own card, so nothing in it is trusted: numbers become numbers, text is cut short, days must look like days. */
+  function cleanCard(uid, d) {
+    d = d || {};
+    const num = function (v, max) { v = Number(v); return isFinite(v) && v > 0 ? Math.min(Math.round(v), max || 100000) : 0; };
+    const str = function (v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; };
+    const day = function (v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; };
+    const t = d.today && typeof d.today === 'object' ? d.today : {};
+    return { uid: uid, name: str(d.name, 40), streak: num(d.streak), best: num(d.best), week: num(d.week), weekOf: day(d.weekOf),
+      weekDays: Array.isArray(d.weekDays) ? d.weekDays.slice(0, 7).map(function (n) { return num(n, 1000); }) : null,
+      learned: num(d.learned), sure: num(d.sure), pct: d.pct == null || d.pct === '' ? null : num(d.pct, 100), strongest: str(d.strongest, 20),
+      lastDay: day(d.lastDay), today: { day: day(t.day), read: num(t.read, 1000), done: num(t.done, 10), of: num(t.of, 10), quiz: t.quiz === true },
+      updatedAt: str(d.updatedAt, 30) };
+  }
   function loadPeople(redraw) {
     const fresh = Date.now() - 60000;
     circleCodes().forEach(function (code) { if (S.circles[code] && S.circles[code].at < fresh) delete S.circles[code]; if (!S.circles[code]) loadCircle(code, redraw); });
@@ -3343,7 +3360,7 @@ small.warn { color: var(--warn) !important; }
     if (fam && (!S.famCards || (S.famCards.code !== fam) || S.famCards.at < fresh) && !S.famCardsLoading) {
       S.famCardsLoading = true;
       S.db.collection('families/' + fam + '/cards').get().then(function (snap) {
-        S.famCards = { code: fam, at: Date.now(), people: snap.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }) };
+        S.famCards = { code: fam, at: Date.now(), people: snap.docs.map(function (d) { return cleanCard(d.id, d.data()); }) };
       }, function () { S.famCards = { code: fam, at: Date.now(), people: [] }; }).then(function () { S.famCardsLoading = false; if (redraw) redraw(); });
     }
   }
@@ -3370,7 +3387,7 @@ small.warn { color: var(--warn) !important; }
     if (td && td.of && td.done >= td.of) { text = 'Heute alles geschafft'; cls = 'ok'; }
     else if (td && td.read) { text = 'Heute ' + td.read + (td.read === 1 ? ' Fakt' : ' Fakten') + ' gelernt'; cls = 'ok'; }
     else if (last === y) { text = 'Heute noch nicht, gestern schon'; cls = 'warn'; }
-    else if (last) { const n = L.diffDays(t, last); text = n >= 0 && n < 400 ? 'Zuletzt vor ' + n + ' Tagen' : 'Länger nicht da'; }
+    else if (last) { const n = L.diffDays(t, last); text = n <= 0 ? 'Heute schon da' : n < 400 ? 'Zuletzt vor ' + n + ' Tagen' : 'Länger nicht da'; }
     else text = 'Noch nicht gestartet';
     return { text: text, cls: cls, streak: streakNow, week: p.weekOf === L.addDays(t, -((new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7)) ? (p.week || 0) : 0 };
   }
@@ -3457,8 +3474,8 @@ small.warn { color: var(--warn) !important; }
     if (loadingCircles[code]) return;
     loadingCircles[code] = true;
     Promise.all([S.db.doc('circles/' + code).get(), S.db.collection('circles/' + code + '/people').get()]).then(function (got) {
-      S.circles[code] = { at: Date.now(), gone: !got[0].exists, name: got[0].exists ? got[0].data().name : '', owner: got[0].exists ? got[0].data().owner : '',
-        people: got[1].docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }) };
+      S.circles[code] = { at: Date.now(), gone: !got[0].exists, name: got[0].exists ? String(got[0].data().name || '').slice(0, 40) : '', owner: got[0].exists ? got[0].data().owner : '',
+        people: got[1].docs.map(function (d) { return cleanCard(d.id, d.data()); }) };
     }).catch(function () { S.circles[code] = { at: Date.now(), error: true, people: [] }; }).then(function () { loadingCircles[code] = false; if (redraw) redraw(); });
   }
   function joinCircle(code, redraw) {
@@ -3726,7 +3743,7 @@ small.warn { color: var(--warn) !important; }
     }
     if (si.atRisk && si.streak >= 2 && parts().minutes >= 17 * 60) {
       return h('div', { class: 'card risk' }, h('span', { class: 'inlineicon', html: ICON.flame }),
-        h('p', { class: 'text', text: 'Deine Serie: ' + si.streak + ' Tage. ' + (si.freezes ? 'Heute ist noch offen. Ein Schutztag würde einspringen, aber ein Fakt reicht schon.' : 'Sie endet um Mitternacht. Ein Fakt reicht, damit sie bleibt.') }));
+        h('p', { class: 'text', text: 'Deine Serie: ' + plural(si.streak, 'Tag', 'Tage') + '. ' + (si.freezes ? 'Heute ist noch offen. Ein Schutztag würde einspringen, aber ein Fakt reicht schon.' : 'Sie endet um Mitternacht. Ein Fakt reicht, damit sie bleibt.') }));
     }
     return null;
   }
@@ -3786,7 +3803,7 @@ small.warn { color: var(--warn) !important; }
       if (!text || S.chatBusy) return;
       S.chatBusy = true;
       const next = msgs.concat([{ from: 'u', text: text, at: nowISO() }]).slice(-200);
-      chatRef().set({ msgs: next, name: u.displayName || '', email: String(u.email || '').toLowerCase(), lastAt: nowISO(), lastFrom: 'u', notify: 'admin', pingAt: null }, { merge: true })
+      chatRef().set({ msgs: next, name: firstName(), email: String(u.email || '').toLowerCase(), lastAt: nowISO(), lastFrom: 'u', notify: 'admin', pingAt: null }, { merge: true })
         .then(function () { S.chatDraft = ''; const ta = sheet.body.querySelector('textarea'); if (ta) ta.value = ''; tick('single'); },
           function () { toast('Senden hat nicht geklappt. Bitte noch einmal versuchen.'); })
         .then(function () { S.chatBusy = false; sheet.draw(); });
@@ -3865,7 +3882,6 @@ small.warn { color: var(--warn) !important; }
   }
   function statsView() {
     const t = today(), y = L.youStats(S.ls.states, S.ls.days, S.priv.stats, t);
-    const plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
     const out = [];
 
     const max = Math.max.apply(null, y.week.concat([1]));
@@ -3886,7 +3902,7 @@ small.warn { color: var(--warn) !important; }
     out.push(h('div', { class: 'pair', 'data-key': 'st-pair' },
       statCard('st-streak', 'Serie', String(y.streak), y.streak === 1 ? 'Tag' : 'Tage', h('p', { class: 'hint', text: streakNote })),
       statCard('st-pct', 'Trefferquote', y.pct === null ? '–' : String(y.pct), y.pct === null ? '' : '%',
-        h('p', { class: 'hint', text: y.answered ? 'Deine letzten ' + y.answered + ' Antworten' : 'Noch keine Antworten' }))));
+        h('p', { class: 'hint', text: y.answered ? (y.answered === 1 ? 'Deine erste Antwort' : 'Deine letzten ' + y.answered + ' Antworten') : 'Noch keine Antworten' }))));
 
     const due = refreshIds().length, m = y.mem;
     const seg = function (n, cls) { return n ? h('i', { class: cls, style: 'flex-grow:' + n }) : null; };
@@ -3901,7 +3917,7 @@ small.warn { color: var(--warn) !important; }
         legend('m1', 'Neu', m.neu, 'Gelesen oder zuletzt falsch, kommt bald wieder.')),
       due ? btn(due === 1 ? '1 fälligen Fakt auffrischen' : due + ' fällige Fakten auffrischen', 'primary', function () { S.tab = 'practice'; startQuiz('refresh', 'pflow'); scrollTop(); }, S.busy)
         : h('p', { class: 'hint', text: y.learned ? 'Gerade ist nichts fällig.' : 'Sobald du Fakten liest, siehst du hier, wie gut sie sitzen.' }),
-      y.known ? h('p', { class: 'hint', text: plural(y.known, 'Fakt kanntest', 'Fakten kanntest') + ' du schon vorher. Die zählen nicht mit.' }) : null
+      y.known ? h('p', { class: 'hint', text: plural(y.known, 'Fakt kanntest', 'Fakten kanntest') + ' du schon vorher. ' + (y.known === 1 ? 'Er zählt' : 'Die zählen') + ' nicht mit.' }) : null
     ]));
 
     const rows = L.AREAS.filter(function (a) { return y.areas[a.key].read > 0 || y.areas[a.key].answered > 0; })
@@ -3919,7 +3935,7 @@ small.warn { color: var(--warn) !important; }
           return h('div', { class: 'arearow' },
             h('div', { class: 'line' }, h('strong', {}, areaDot(a.key), a.short),
               h('span', {}, plural(st.read, 'Fakt', 'Fakten'), pct === null ? null : h('b', { class: 'pct' + (pct >= 80 ? ' good' : (pct < 60 ? ' low' : '')), text: pct + ' %' }))),
-            h('div', { class: 'bar', role: 'presentation' }, h('i', { style: 'width:' + Math.max(4, Math.round(100 * st.read / maxRead)) + '%' })));
+            h('div', { class: 'bar tinted', role: 'presentation', style: '--hue:' + ((AREA_STYLE[a.key] || [160])[0]) }, h('i', { style: 'width:' + Math.max(4, Math.round(100 * st.read / maxRead)) + '%' })));
         })),
         h('p', { class: 'hint', text: 'Balken: gelesene Fakten. Prozent: richtige Antworten zuletzt.' })
       ] : h('p', { class: 'hint', text: 'Hier siehst du bald, aus welchen Bereichen du am meisten weißt.' })));

@@ -129,7 +129,7 @@
     let job;
     if (st.mode === 'member') {
       const u = st.user, at = new Date().toISOString(), next = st.msgs.concat([{ from: 'u', text: text, at: at }]).slice(-200);
-      job = st.ref.set({ msgs: next, name: u.displayName || '', email: String(u.email || '').toLowerCase(), lastAt: at, lastFrom: 'u', notify: 'admin', pingAt: null }, { merge: true })
+      job = st.ref.set({ msgs: next, name: String(u.displayName || '').trim().slice(0, 40), email: String(u.email || '').toLowerCase(), lastAt: at, lastFrom: 'u', notify: 'admin', pingAt: null }, { merge: true })
         .then(function () { return true; }, function () { return false; });
     } else {
       const contact = mail.value.trim();

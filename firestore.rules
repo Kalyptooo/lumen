@@ -21,6 +21,16 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/config/billing) ? get(/databases/$(database)/documents/config/billing).data.get('trialDays', 3) : 3;
     }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    // The small summary friends and family see: only these fields, a short name and whole numbers (the page shows them to others).
+    function okCard() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'streak', 'best', 'week', 'weekOf', 'weekDays', 'learned', 'sure', 'pct', 'strongest', 'lastDay', 'today', 'updatedAt'])
+        && d.get('name', '') is string && d.get('name', '').size() <= 40
+        && d.get('streak', 0) is int && d.get('best', 0) is int && d.get('week', 0) is int
+        && d.get('learned', 0) is int && d.get('sure', 0) is int && d.get('weekDays', []) is list && d.get('weekDays', []).size() <= 7;
+    }
+    // A name someone gives themselves: text, at most 40 characters.
+    function okName() { return request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40; }
 
     match /config/public { allow read: if true; allow write: if isAdmin(); }
     match /config/access { allow read, write: if isAdmin(); }
@@ -39,7 +49,7 @@ service cloud.firestore {
     match /members/{uid} {
       allow read: if isSelf(uid) || isAdmin();
       // The stored address must be the person's own: the admin page acts on it when locking someone.
-      allow create, update: if isSelf(uid) && isMember() && request.resource.data.get('email', '').lower() == email();
+      allow create, update: if isSelf(uid) && isMember() && request.resource.data.get('email', '').lower() == email() && okName();
       allow delete: if isSelf(uid) || isAdmin();
     }
     match /digest/{uid} {
@@ -55,11 +65,11 @@ service cloud.firestore {
     match /circles/{code} {
       allow get: if isMember();
       allow create: if isMember() && code.size() == 8 && request.resource.data.owner == request.auth.uid
-        && request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt']) && okName();
       allow update, delete: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
       match /people/{uid} {
         allow read: if isMember();
-        allow create, update: if isSelf(uid) && isMember() && exists(/databases/$(database)/documents/circles/$(code));
+        allow create, update: if isSelf(uid) && isMember() && okCard() && exists(/databases/$(database)/documents/circles/$(code));
         allow delete: if isSelf(uid) || isAdmin();
       }
     }
@@ -81,7 +91,7 @@ service cloud.firestore {
       // Each member's small summary (streak, counts, today), readable by the other members of this family only.
       match /cards/{uid} {
         allow read: if verified() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
-        allow create, update: if isSelf(uid) && verified() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
+        allow create, update: if isSelf(uid) && verified() && okCard() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
         allow delete: if isSelf(uid) || isAdmin();
       }
       function changedPeople() { return request.resource.data.people.diff(resource.data.people).affectedKeys(); }
@@ -116,7 +126,7 @@ service cloud.firestore {
       allow create, update: if isAdmin() || (isSelf(uid) && verified()
         && request.resource.data.keys().hasOnly(['msgs', 'name', 'email', 'lastAt', 'lastFrom', 'notify', 'readUser', 'readAdmin', 'pingAt'])
         && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 200
-        && request.resource.data.get('email', '').lower() == email());
+        && request.resource.data.get('email', '').lower() == email() && okName());
       allow delete: if isAdmin() || isSelf(uid);
     }
     // Questions from the info website (no account): write once, only admins read them.

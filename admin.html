@@ -550,7 +550,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
       if (!a.due) return { text: 'unbegrenzt, kein Zahltag eingetragen', level: '' };
       if (a.dueIn > 0) return { text: 'bezahlt bis ' + fmtDay(a.due) + ' · noch ' + days(a.dueIn), level: a.dueIn <= B.WARN_DAYS ? 'soon' : '' };
       if (a.dueIn === 0) return { text: 'Zahltag heute', level: 'warn' };
-      return { text: 'Zahltag war ' + fmtDay(a.due) + ' · seit ' + days(-a.dueIn) + ' offen', level: 'warn' };
+      return { text: 'Zahltag war ' + fmtDay(a.due) + ' · seit ' + (-a.dueIn === 1 ? '1 Tag' : -a.dueIn + ' Tagen') + ' offen', level: 'warn' };
     }
     return { text: '', level: '' };
   }
@@ -583,6 +583,13 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
     } catch (e) { toast('Speichern hat nicht geklappt: ' + errText(e)); }
     S.busy = false; render();
   }
+  /* One CSV cell. Names come from the people themselves: a leading = + - @ would make Excel run it as a formula, so it gets a ' in front. */
+  const csvCell = function (v) {
+    let x = v === null || v === undefined ? '' : String(v);
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(x) && !/^-?\d+([.,]\d+)?$/.test(x)) x = "'" + x;
+    return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+  };
+  const msgText = function (m) { return m && typeof m.text === 'string' ? m.text : ''; };
   const personName = function (uid) { const m = S.members[uid] || {}, d = S.digests[uid] || {}; return m.name || d.name || m.email || 'Unbekannt'; };
 
   const cfgTrialDays = function () { return Number.isInteger(S.billCfg.trialDays) ? S.billCfg.trialDays : B.TRIAL_DAYS; };
@@ -777,7 +784,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
   function exportCsv() {
     const rows = allPeople().sort(peopleOrder('name'));
     const head = ['Name', 'E-Mail', 'Zugang', 'Wie lange noch', 'Betrag pro Monat', 'Start', 'Zuletzt da', 'Serie', 'Gelernt', 'Antworten', 'Richtig %', 'Bekannt', 'Fällig', 'Meldungen', 'Aktive Tage (30)'];
-    const esc = function (v) { const s = v === null || v === undefined ? '' : String(v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const esc = csvCell;
     const lines = [head.join(';')].concat(rows.map(function (r) {
       return [r.name, r.email, STATE_TEXT[r.a.state], r.left.text, r.a.state === 'open' ? r.b.amount || 0 : '', r.start, r.lastSeen, r.streak, r.learned, r.answered, r.pct, r.known, r.due, r.reports, r.active.length].map(esc).join(';');
     }));
@@ -957,7 +964,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
           h('div', { class: 'row' }, btn('Person öffnen', 'secondary small', function () { S.tab = 'people'; S.sel = uid; setHash(); render(); }),
             btn('Zurück', 'secondary small', function () { S.chatSel = null; setChatHash(); render(); }))),
         h('div', { class: 'chatlog' }, (c.msgs || []).map(function (m) {
-          return h('div', { class: 'bubble ' + (m.from === 'a' ? 'me' : 'them') }, h('p', { text: m.text }), h('small', { text: when(m.at) }));
+          return h('div', { class: 'bubble ' + (m.from === 'a' ? 'me' : 'them') }, h('p', { text: msgText(m) }), h('small', { text: when(m.at) }));
         })),
         h('div', { class: 'chatsend' }, h('textarea', { rows: '2', maxlength: '1000', placeholder: 'Antwort schreiben', 'aria-label': 'Antwort', value: S.reply || '',
           oninput: function (e) { S.reply = e.target.value; } }), btn('Senden', 'primary', send, S.busy)),
@@ -970,11 +977,11 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
           const c = S.chats[uid], m = lastMsg(c), open = chatOpenNeeded(c);
           return h('button', { type: 'button', class: 'conv' + (open ? ' unread' : ''), onclick: function () { S.chatSel = uid; S.reply = ''; setChatHash(); markChatRead(); render(); } },
             h('div', { class: 'convtop' }, h('strong', { text: who(uid) }), h('small', { text: m ? when(m.at) : '' })),
-            h('span', { class: 'hint', text: m ? (m.from === 'a' ? 'Du: ' : '') + m.text.slice(0, 90) : '' }), open ? h('b', { class: 'count', text: 'neu' }) : null);
+            h('span', { class: 'hint', text: m ? (m.from === 'a' ? 'Du: ' : '') + msgText(m).slice(0, 90) : '' }), open ? h('b', { class: 'count', text: 'neu' }) : null);
         })) : h('p', { class: 'muted', text: 'Noch keine Nachrichten. Personen schreiben dir in Lumen unter Du → Nachricht an das Team.' })),
       h('div', { class: 'card' }, h('h2', { text: 'Fragen über die Website' }),
         (S.inbox || []).length ? (S.inbox || []).map(function (q) {
-          const mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.contact || '');
+          const mail = /^[^\s@?&#:]+@[^\s@?&#:]+\.[^\s@?&#:]+$/.test(q.contact || '');
           return h('div', { class: 'todo' }, h('div', {}, h('strong', { text: q.text }), h('div', { class: 'hint', text: (q.contact || 'ohne Kontakt') + (q.at && q.at.toDate ? ' · ' + when(q.at.toDate().toISOString()) : '') })),
             h('div', { class: 'row nowrap' }, mail ? h('a', { class: 'btn secondary small', href: 'mailto:' + q.contact + '?subject=' + encodeURIComponent('Deine Frage zu Lumen'), text: 'Per E-Mail antworten' }) : null,
               btn('Erledigt', 'secondary small', function () { C.db.doc('inbox/' + q.id).delete().then(function () { S.inbox = S.inbox.filter(function (x) { return x.id !== q.id; }); render(); }, function (e) { toast(errText(e)); }); })));
@@ -983,7 +990,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
           btn('Neue Mitteilung an alle', 'secondary small', function () { openCompose(personRows().map(function (r) { return r.uid; }), 'alle'); })),
         out.length ? out.map(function (m) {
           const r = m.result;
-          return h('div', { class: 'todo' }, h('div', {}, h('strong', { text: m.text }), h('div', { class: 'hint', text: 'An ' + (m.label || m.to.length + ' Personen') + ' · ' + when(m.at) + ' · ' +
+          return h('div', { class: 'todo' }, h('div', {}, h('strong', { text: m.text }), h('div', { class: 'hint', text: 'An ' + (m.label || m.to.length + (m.to.length === 1 ? ' Person' : ' Personen')) + ' · ' + when(m.at) + ' · ' +
             (m.sentAt ? 'angekommen bei ' + r.ok + (r.off ? ', ' + r.off + ' ohne Erinnerungen' : '') + (r.failed ? ', ' + r.failed + ' fehlgeschlagen' : '') : 'wird gesendet …') })));
         }) : h('p', { class: 'muted', text: 'Noch keine Mitteilungen geschickt. Einzelne Personen erreichst du über ihr Profil, Inaktive über „Traffic“.' }))
     ];
@@ -1230,7 +1237,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
     const acc = d.areaAccuracy || {};
     const maxRead = Math.max.apply(null, AREAS.map(function (a) { return (acc[a[0]] && acc[a[0]].read) || 0; }).concat([1]));
     return [
-      h('div', { class: 'kpis' }, kpi(fmtDay(r.start), 'dabei seit'), kpi(fmtDay(r.lastSeen), 'zuletzt da'), kpi(r.streak ? r.streak + ' Tage' : '–', 'Serie'),
+      h('div', { class: 'kpis' }, kpi(fmtDay(r.start), 'dabei seit'), kpi(fmtDay(r.lastSeen), 'zuletzt da'), kpi(r.streak ? r.streak + (r.streak === 1 ? ' Tag' : ' Tage') : '–', 'Serie'),
         kpi(r.learned, 'gelernt'), kpi(r.answered, 'Quizantworten'), kpi(r.pct === null ? '–' : r.pct + ' %', 'richtig (zuletzt)')),
       h('div', {}, h('p', { class: 'hint', text: 'Aktive Tage, letzte 30 Tage' }), h('div', { class: 'strip' }, strip)),
       h('details', {}, h('summary', { text: 'Nach Bereichen' }),
@@ -1268,7 +1275,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
     return B.stats(allPeople().map(function (r) { return { uid: r.uid, name: r.name || r.email || 'Unbekannt', b: r.b, a: r.a }; }), todayVienna());
   }
   function exportPayments(s) {
-    const esc = function (v) { const x = v === null || v === undefined ? '' : String(v); return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const esc = csvCell;
     const lines = [['Datum', 'Person', 'Betrag', 'Für Zahltag', 'Tage zu spät'].join(';')].concat(s.payments.map(function (p) {
       const late = B.lateBy(p);
       return [p.day, p.name, String(p.amount).replace('.', ','), p.due || '', late === null ? '' : Math.max(0, late)].map(esc).join(';');
