@@ -133,6 +133,120 @@
     }
   } catch (e) { out.ready = false; }
 
+  /* ---------- own count of database operations ----------
+     Google shows the real numbers only with billing, so Lumen counts what this device reads, writes and deletes,
+     per quota day (midnight in California), in localStorage. The pages store it in members/{uid}.ops.{device}. */
+  const OPS_KEY = 'lumen-ops';
+  const opsDay = function () {
+    return 'd' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(new Date()).replace(/-/g, '');
+  };
+  let ops;
+  try { ops = JSON.parse(localStorage.getItem(OPS_KEY) || 'null'); } catch (e) { ops = null; }
+  if (!ops || typeof ops !== 'object' || !/^x[a-z0-9]{6,}$/.test(ops.dev || '')) ops = { dev: 'x' + Math.random().toString(36).slice(2, 10), days: {}, sent: '' };
+  if (!ops.days || typeof ops.days !== 'object') ops.days = {};
+  let opsTimer = 0;
+  function bump(kind, n) {
+    if (!(n > 0)) return;
+    const k = opsDay(), d = ops.days[k] = ops.days[k] || { r: 0, w: 0, d: 0 };
+    d[kind] += n;
+    clearTimeout(opsTimer);
+    opsTimer = setTimeout(saveOps, 1000);
+  }
+  function saveOps() {
+    const keep = Object.keys(ops.days).sort().slice(-8), days = {};
+    keep.forEach(function (k) { days[k] = ops.days[k]; });
+    ops.days = days;
+    try { localStorage.setItem(OPS_KEY, JSON.stringify(ops)); } catch (e) { /* private mode */ }
+  }
+  out.ops = {
+    device: function () { return ops.dev; },
+    days: function () { saveOps(); return JSON.parse(JSON.stringify(ops.days)); },
+    // True when something was counted since the last time the pages stored it.
+    dirty: function () { return JSON.stringify(ops.days) !== ops.sent; },
+    stored: function (days) { ops.sent = JSON.stringify(days); saveOps(); }
+  };
+  /* Firestore bills a read per document returned (at least one per query), a write per set/update, a delete per delete.
+     Answers from the offline copy cost nothing. Live listeners cost the documents that changed. The security rules
+     look up config/access and the billing entry, which Firestore bills as reads too: about 1 per read, 2 per write. */
+  function readsOf(snap, first) {
+    if (!snap || (snap.metadata && snap.metadata.fromCache)) return 0;
+    if (typeof snap.exists === 'boolean' || typeof snap.exists === 'function') return 1;
+    if (first || typeof snap.docChanges !== 'function') return Math.max(1, snap.size || 0);
+    return snap.docChanges().length;
+  }
+  function wrapListener(args) {
+    let first = true;
+    const count = function (snap) {
+      if (!snap || (snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites))) return;
+      bump('r', readsOf(snap, first) + (first ? 1 : 0));
+      first = false;
+    };
+    let wrapped = false;
+    // The first function is the snapshot handler (later ones handle errors); an observer object has next().
+    return Array.prototype.map.call(args, function (a) {
+      if (wrapped) return a;
+      if (typeof a === 'function') {
+        wrapped = true;
+        return function (snap) { count(snap); return a.apply(this, arguments); };
+      }
+      if (a && typeof a === 'object' && typeof a.next === 'function') {
+        wrapped = true;
+        const o = Object.assign({}, a);
+        o.next = function (snap) { count(snap); return a.next.apply(a, arguments); };
+        return o;
+      }
+      return a;
+    });
+  }
+  function patch(proto, name, wrap) {
+    if (!proto || typeof proto[name] !== 'function' || proto[name].__lumenCounted) return;
+    const orig = proto[name];
+    const fn = wrap(orig);
+    fn.__lumenCounted = true;
+    proto[name] = fn;
+  }
+  function countWith(F) {
+    if (!F) return;
+    [F.DocumentReference, F.Query, F.CollectionReference].forEach(function (C) {
+      if (!C) return;
+      patch(C.prototype, 'get', function (orig) {
+        // +1: the security rules look up config/access on every request, and Firestore bills that as a read.
+        return function () { return orig.apply(this, arguments).then(function (snap) { const n = readsOf(snap, true); bump('r', n ? n + 1 : 0); return snap; }); };
+      });
+      patch(C.prototype, 'onSnapshot', function (orig) {
+        return function () { return orig.apply(this, wrapListener(arguments)); };
+      });
+    });
+    const write = function (kind) {
+      return function (orig) {
+        return function () { const r = orig.apply(this, arguments); if (r && typeof r.then === 'function') r.then(function () { bump(kind, 1); bump('r', 2); }, function () {}); return r; };
+      };
+    };
+    if (F.DocumentReference) {
+      patch(F.DocumentReference.prototype, 'set', write('w'));
+      patch(F.DocumentReference.prototype, 'update', write('w'));
+      patch(F.DocumentReference.prototype, 'delete', write('d'));
+    }
+    if (F.CollectionReference) patch(F.CollectionReference.prototype, 'add', write('w'));
+    if (F.WriteBatch) {
+      ['set', 'update', 'delete'].forEach(function (m) {
+        patch(F.WriteBatch.prototype, m, function (orig) {
+          return function () { (this.__lumenOps = this.__lumenOps || []).push(m === 'delete' ? 'd' : 'w'); return orig.apply(this, arguments); };
+        });
+      });
+      patch(F.WriteBatch.prototype, 'commit', function (orig) {
+        return function () {
+          const list = this.__lumenOps || [];
+          this.__lumenOps = [];
+          return orig.apply(this, arguments).then(function (r) { list.forEach(function (k) { bump(k, 1); }); bump('r', list.length ? 2 : 0); return r; });
+        };
+      });
+    }
+  }
+  try { if (out.ready && out.firebase) countWith(out.firebase.firestore); } catch (e) { /* counting is optional */ }
+  out.countWith = countWith;
+
   /* Error reports reach the weekly task only through config/public.reports (readable without signing in, no names).
      Every page an admin opens forwards new reports from the people's digests; for everyone else the first read is refused. */
   out.forwardReports = function () {

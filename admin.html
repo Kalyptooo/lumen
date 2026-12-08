@@ -370,6 +370,7 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
       S.phase = 'ready';
       loadTitles();
       markAdmins();
+      storeOps();
     } catch (e) { S.phase = 'error'; }
     render();
   }
@@ -1330,7 +1331,36 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
   /* ---------- reports ---------- */
 
   /* ---------- Auslastung: how full the free limits are (measured hourly by tools/usage-report.mjs) ---------- */
-  function usageAssess() { return window.LumenUsage ? window.LumenUsage.assess(S.access.usage, personRows().length) : null; }
+  /* The admin page counts its own database operations like the app does and stores them in the admin's member entry
+     (at most every 10 minutes, and when the page goes to the background). */
+  let opsAt = 0;
+  function storeOps(leaving) {
+    if (!C.ops || !S.user || !C.db || S.phase !== 'ready' || !C.ops.dirty() || Date.now() - opsAt < 10 * 60000) return;
+    opsAt = Date.now();
+    const dev = C.ops.device(), days = C.ops.days(), data = { email: S.user.email || '', ops: {} };
+    data.ops[dev] = days;
+    C.db.doc('members/' + S.user.uid).set(data, { mergeFields: ['email', 'ops.' + dev] })
+      .then(function () { C.ops.stored(days); }, function () { opsAt = 0; });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) storeOps(true); });
+  /* Google hands the real counts only to projects with billing; then Lumen's own count stands in: all devices of all
+     people (members/{uid}.ops), this page live, and the hourly GitHub job (config/access.serverOps). */
+  function usageData() {
+    const u = Object.assign({}, S.access.usage || {});
+    const today = u.firestore && (u.firestore.days || []).some(function (d) { return d.date === u.firestore.today; });
+    if (today && u.monitoring && u.monitoring.ok) return u;
+    const members = {};
+    Object.keys(S.members || {}).forEach(function (uid) { members[uid] = S.members[uid]; });
+    if (C.ops && S.user) {
+      const me = Object.assign({}, members[S.user.uid] || {});
+      me.ops = Object.assign({}, me.ops || {});
+      me.ops[C.ops.device()] = C.ops.days();
+      members[S.user.uid] = me;
+    }
+    u.firestore = window.LumenUsage.countedFirestore(members, S.access.serverOps, Date.now());
+    return u;
+  }
+  function usageAssess() { return window.LumenUsage ? window.LumenUsage.assess(usageData(), personRows().length) : null; }
   /* Google only hands the read/write/delete counts to projects with billing; the Firebase console shows them for free. */
   function usageHelp() {
     return h('div', { class: 'card' }, h('h2', { text: 'Lesen, Schreiben und Löschen' }),
@@ -1347,6 +1377,9 @@ header .headleft { display: flex; align-items: center; gap: 12px; min-width: 0; 
         a.verdict.note ? h('p', { class: 'hint', text: a.verdict.note }) : null,
         when ? h('p', { class: 'hint', text: 'Gemessen am ' + when + '. ' + a.resetNote }) : null),
       a.lacksAccess ? usageHelp() : null,
+      !a.lacksAccess && a.counted ? h('div', { class: 'card' }, h('h2', { text: 'So wird gezählt' }),
+        h('p', { class: 'hint', text: 'Google gibt die genauen Zahlen nur mit Zahlungsmethode heraus. Deshalb zählt Lumen selbst mit: jedes Handy und jeder Computer, diese Seite und der stündliche Ablauf auf GitHub. Die Zahlen sind eine gute Schätzung, kein Abrechnungswert. Sie kommen mit bis zu 30 Minuten Verzögerung an und starten mit dieser Version bei null.' }),
+        h('p', {}, h('a', { href: 'https://console.firebase.google.com/project/lumen-f76be/firestore/databases/-default-/usage', target: '_blank', rel: 'noopener', text: 'Genaue Zahlen in der Firebase-Konsole' }))) : null,
       h('div', { class: 'card' }, h('h2', { text: 'Grenzen im kostenlosen Tarif' }), a.items.map(function (i) {
         const hasPct = typeof i.pct === 'number';
         return h('div', { class: 'usage-row' },

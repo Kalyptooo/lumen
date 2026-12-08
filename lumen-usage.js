@@ -65,7 +65,7 @@
       const peak = Math.max.apply(null, days.map(function (d) { return d[key] || 0; }).concat([0]));
       const used = today[key] || 0, pct = pctOf(used, limit), peakPct = pctOf(peak, limit);
       const item = { key: key, name: o[1], used: used, limit: limit, pct: pct, peak: peak, level: levelOf(Math.max(pct, peakPct)),
-        text: num(used) + ' von ' + num(limit) + ' heute', forecast: 'Höchster Tag der letzten Woche: ' + num(peak) + ' (' + peakPct.toLocaleString('de-AT') + ' %).' };
+        text: num(used) + ' von ' + num(limit) + ' heute' + (fs.counted ? ' (von Lumen selbst gezählt)' : ''), forecast: 'Höchster Tag der letzten Woche: ' + num(peak) + ' (' + peakPct.toLocaleString('de-AT') + ' %).' };
       if (key !== 'deletes' && people > 0 && peak > 0) {
         const per = peak / people, fit = Math.floor(limit * 0.8 / per);
         item.perPerson = Math.round(per);
@@ -81,7 +81,7 @@
     }
     const age = u.at ? (now - Date.parse(u.at)) / 3600000 : null;
     const stale = age === null || age > 3;
-    const lacksAccess = !!(u.monitoring && !u.monitoring.ok && u.monitoring.error);
+    const lacksAccess = !!(u.monitoring && !u.monitoring.ok && u.monitoring.error) && !(fs && fs.counted);
     const tight = items.filter(function (i) { return i.level === 'alert'; }), watch = items.filter(function (i) { return i.level === 'warn'; });
     let verdict;
     if (tight.length) verdict = { level: 'alert', title: 'Es wird eng: ' + tight.map(function (i) { return i.name; }).join(', '),
@@ -91,12 +91,42 @@
     else verdict = { level: 'ok', title: 'Alles im grünen Bereich', text: 'Kein Upgrade nötig. Alles läuft im kostenlosen Rahmen.' };
     if (stale) verdict.note = age === null ? 'Es gibt noch keine Messung. Sie läuft einmal pro Stunde mit den Erinnerungen.' :
       'Die letzte Messung ist ' + Math.round(age) + ' Stunden alt. Läuft der Takt bei cron-job.org noch?';
-    return { at: u.at || '', ageHours: age, stale: stale, lacksAccess: lacksAccess, accessError: lacksAccess ? u.monitoring.error : '',
+    return { at: u.at || '', ageHours: age, stale: stale, lacksAccess: lacksAccess, counted: !!(fs && fs.counted), accessError: lacksAccess ? u.monitoring.error : '',
       resetNote: 'Die Tageszahlen der Datenbank beginnen jeden Tag um 9 Uhr früh neu (Mitternacht in Kalifornien).',
       verdict: verdict, items: items, free: FREE.map(function (f) { return { name: f[0], text: f[1] }; }) };
   }
 
-  const api = { assess: assess, bytes: bytes, LIMITS: LIMITS };
+  /* Lumen counts its own database operations, because Google hands out the real numbers only with billing.
+     Every device keeps a count per quota day (key "d" + Pacific date, e.g. d20261208) and stores it in its member
+     document (members/{uid}.ops.{device}); the hourly GitHub job adds its own count to config/access.serverOps. */
+  function opsKey(ms) {
+    return 'd' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(new Date(ms || Date.now())).replace(/-/g, '');
+  }
+  const keyDate = function (k) { return k.slice(1, 5) + '-' + k.slice(5, 7) + '-' + k.slice(7, 9); };
+  /* members: { uid: memberDoc }; serverOps: { dKEY: {r,w,d} }; returns the shape of usage.firestore (last 8 days). */
+  function countedFirestore(members, serverOps, now) {
+    const sum = {};
+    const add = function (days) {
+      Object.keys(days || {}).forEach(function (k) {
+        const v = days[k];
+        if (!/^d\d{8}$/.test(k) || !v) return;
+        const s = sum[k] = sum[k] || { date: keyDate(k), reads: 0, writes: 0, deletes: 0 };
+        s.reads += Number(v.r) || 0; s.writes += Number(v.w) || 0; s.deletes += Number(v.d) || 0;
+      });
+    };
+    Object.keys(members || {}).forEach(function (uid) {
+      const ops = (members[uid] || {}).ops || {};
+      Object.keys(ops).forEach(function (dev) { add(ops[dev]); });
+    });
+    add(serverOps);
+    const today = opsKey(now);
+    if (!sum[today]) sum[today] = { date: keyDate(today), reads: 0, writes: 0, deletes: 0 };
+    const days = Object.keys(sum).sort().slice(-8).map(function (k) { return sum[k]; });
+    return { today: keyDate(today), days: days, counted: true };
+  }
+
+  const api = { assess: assess, bytes: bytes, LIMITS: LIMITS, opsKey: opsKey, countedFirestore: countedFirestore };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.LumenUsage = api;
 })(typeof self !== 'undefined' ? self : this);

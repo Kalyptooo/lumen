@@ -1781,14 +1781,22 @@ details.more { border-top: .5px solid var(--line); }
     writePriv('settings', { startDate: first });
   }
   let memberAt = 0;
-  function touchMember() {
-    // A small write at most every half hour: the admin page shows from this who was online when.
-    if (!S.authUser || (Date.now() - memberAt < 30 * 60000)) return;
+  function touchMember(leaving) {
+    // A small write at most every half hour: the admin page shows from this who was online when, and how many
+    // database operations this device counted (Auslastung). When the app goes to the background, the count is
+    // stored too if it changed and the last write is 10 minutes old.
+    if (!S.authUser) return;
+    const age = Date.now() - memberAt;
+    if (leaving ? (age < 10 * 60000 || !(C.ops && C.ops.dirty())) : age < 30 * 60000) return;
     memberAt = Date.now();
     const u = S.authUser;
-    S.db.doc('members/' + S.uid).set({
-      email: u.email || '', name: u.displayName || '', lastSeen: today(), lastSeenAt: nowISO()
-    }, { merge: true }).catch(function () { memberAt = 0; });
+    const data = { email: u.email || '', name: u.displayName || '', lastSeen: today(), lastSeenAt: nowISO() };
+    const fields = Object.keys(data);
+    let days = null;
+    if (C.ops) { days = C.ops.days(); data.ops = {}; data.ops[C.ops.device()] = days; fields.push('ops.' + C.ops.device()); }
+    S.db.doc('members/' + S.uid).set(data, { mergeFields: fields })
+      .then(function () { if (days) C.ops.stored(days); }, function () { memberAt = 0; });
+    if (leaving) return;
     if (settings().push === true) refreshPush();
     if (C.forwardReports) C.forwardReports().catch(function () { /* only admins may forward */ });
   }
@@ -3837,7 +3845,10 @@ details.more { border-top: .5px solid var(--line); }
     if (sig !== S.sig) { S.sig = sig; scheduleRender(); }
   }
   setInterval(clock, 20000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); if (S.db && S.uid && S.phase === 'ready') touchMember(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (S.db && S.uid && S.phase === 'ready') touchMember(document.hidden);
+    if (!document.hidden) clock();
+  });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   if (window.LumenTouch) window.LumenTouch.equip(document);
