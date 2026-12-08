@@ -8,6 +8,7 @@
 //    friendly "come back" for people away 3 to 60 days (at most every 4 days). Only with reminders switched on.
 import { createRequire } from 'node:module';
 import { serviceAccount, accessToken, fieldsOf, patchFields } from './fb-rest.mjs';
+import { targetsOf, afterSend } from './push-targets.mjs';
 const Billing = createRequire(import.meta.url)('../lumen-billing.js');
 
 const sa = serviceAccount();
@@ -71,10 +72,24 @@ async function pushOf(uid) {
   if (!(uid in pushDocs)) pushDocs[uid] = await getDoc(`push/${uid}`);
   return pushDocs[uid];
 }
+/* To every device of the person; 'ok' if at least one took it. Expired devices are dropped from push/<uid>. */
+async function pushAll(uid, p, body, tag, link, opts) {
+  const results = [];
+  for (const t of targetsOf(p)) { const r = await push(t.token, body, tag, link, opts); results.push({ id: t.id, ok: r === 'ok', gone: r === 'gone' }); }
+  if (!results.length) return 'off';
+  const after = afterSend(p, results);
+  if (results.some((r) => r.gone)) {
+    const patch = { devices: after.devices };
+    if (!after.anyLeft) patch.enabled = false;
+    await patchFields(`${DB}/push/${uid}`, auth, patch).catch(() => {});
+    pushDocs[uid] = { ...p, ...patch };
+  }
+  return results.some((r) => r.ok) ? 'ok' : (after.anyLeft ? 'error' : 'gone');
+}
 async function toPerson(uid, body, tag, link, opts) {
   const p = await pushOf(uid);
-  if (!p || !p.token || p.enabled === false) return 'off';
-  return push(p.token, body, tag, link, opts);
+  if (!p || !targetsOf(p).length || p.enabled === false) return 'off';
+  return pushAll(uid, p, body, tag, link, opts);
 }
 
 const access = (await getDoc('config/access')) || {};
@@ -143,7 +158,7 @@ if (now.minutes >= 19 * 60 && access.extraDay !== now.date) {
     const uid = dg.id, d = dg.data, last = d.lastDay || '';
     if (!last || last === now.date || !usable(uid)) continue;
     const p = await pushOf(uid);
-    if (!p || !p.token || p.enabled === false || (p.extra && p.extra.date === now.date)) continue;
+    if (!p || !targetsOf(p).length || p.enabled === false || (p.extra && p.extra.date === now.date)) continue;
     let text = '', kind = '';
     if (last === yesterday && (d.streak || 0) >= 2) {
       kind = 'streak';
@@ -155,10 +170,9 @@ if (now.minutes >= 19 * 60 && access.extraDay !== now.date) {
       kind = 'comeback';
       text = `Du warst ${away} Tage nicht da. Zwei Minuten, ein neuer Fakt: Lumen wartet auf dich.`;
     }
-    const res = await push(p.token, text, 'lumen-' + kind, SITE);
+    const res = await pushAll(uid, p, text, 'lumen-' + kind, SITE);
     const patch = { extra: { date: now.date, kind, ok: res === 'ok' } };
     if (kind === 'comeback') patch.comebackAt = now.date;
-    if (res === 'gone') patch.enabled = false;
     await patchFields(`${DB}/push/${uid}`, auth, patch);
   }
 }

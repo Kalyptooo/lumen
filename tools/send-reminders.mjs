@@ -7,6 +7,8 @@
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 const Billing = createRequire(import.meta.url)('../lumen-billing.js');
+import { typed } from './fb-rest.mjs';
+import { targetsOf, afterSend } from './push-targets.mjs';
 
 const SITE = 'https://kalyptooo.github.io/lumen/';
 const DEFAULT_TIMES = { morgen: '07:00', mittag: '12:00', abend: '18:00' };
@@ -90,20 +92,35 @@ async function push(token, body, tag) {
   });
   return { ok: res.ok, status: res.status, error: res.ok ? '' : await res.text() };
 }
+/* Sends to every device of the person. Returns the summary for `last` plus the fields that keep the device list tidy. */
+async function pushAll(p, body, tag) {
+  const results = [];
+  let first = null;
+  for (const t of targetsOf(p)) {
+    const r = await push(t.token, body, tag);
+    const gone = !r.ok && /UNREGISTERED|NOT_FOUND|INVALID_ARGUMENT/.test(r.error);
+    if (!r.ok) console.log(`Senden an ${t.label || 'Gerät'} fehlgeschlagen: ${r.status} ${r.error.slice(0, 160)}`);
+    results.push({ id: t.id, ok: r.ok, gone });
+    if (!first || r.ok) first = first && first.ok ? first : r;
+  }
+  const after = afterSend(p, results);
+  return { result: first || { ok: false, status: 0, error: 'kein Gerät' }, okCount: results.filter((r) => r.ok).length, devices: after.devices, anyLeft: after.anyLeft, tried: results.length };
+}
 const lastOf = (r) => ({ mapValue: { fields: { at: { stringValue: new Date().toISOString() }, ok: { booleanValue: r.ok }, status: { integerValue: String(r.status) } } } });
 for (const doc of list.documents || []) {
   const uid = doc.name.split('/').pop();
   const p = plain({ mapValue: { fields: doc.fields || {} } });
-  if (p.test && p.token) {
-    const r = await push(p.token, 'Test: Die Erinnerungen funktionieren.', 'lumen-test');
-    if (r.ok) sentCount += 1; else console.log(`Test an ${uid.slice(0, 6)}… fehlgeschlagen: ${r.status} ${r.error.slice(0, 160)}`);
-    const fields = { test: { booleanValue: false }, last: lastOf(r) };
-    let mask = 'updateMask.fieldPaths=test&updateMask.fieldPaths=last';
-    if (!r.ok && /UNREGISTERED|NOT_FOUND|INVALID_ARGUMENT/.test(r.error)) { fields.enabled = { booleanValue: false }; mask += '&updateMask.fieldPaths=enabled'; }
+  if (p.test && targetsOf(p).length) {
+    const all = await pushAll(p, 'Test: Die Erinnerungen funktionieren.', 'lumen-test');
+    sentCount += all.okCount;
+    console.log(`Test an ${uid.slice(0, 6)}…: ${all.okCount} von ${all.tried} Geräten angenommen`);
+    const fields = { test: { booleanValue: false }, last: lastOf(all.result), devices: typed(all.devices) };
+    let mask = 'updateMask.fieldPaths=test&updateMask.fieldPaths=last&updateMask.fieldPaths=devices';
+    if (!all.anyLeft) { fields.enabled = { booleanValue: false }; mask += '&updateMask.fieldPaths=enabled'; }
     await fetch(`${DB}/push/${uid}?${mask}`, { method: 'PATCH', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ fields }) });
     continue;
   }
-  if (!p.enabled || !p.token) continue;
+  if (!p.enabled || !targetsOf(p).length) continue;
   const times = Object.assign({}, DEFAULT_TIMES, p.times || {});
   const sent = p.sent && p.sent.date === now.date ? (p.sent.blocks || []) : [];
   const due = ['morgen', 'mittag', 'abend'].filter((b) => {
@@ -122,20 +139,18 @@ for (const doc of list.documents || []) {
   } catch (e) { /* no month document yet */ }
   const open = due.filter((b) => !done.includes(b));
   const block = open[open.length - 1];
-  let enabled = true, result = null;
+  let enabled = true, result = null, devices = null;
   if (block && factsToday) {
-    result = await push(p.token, TEXT[block], 'lumen-' + block);
-    if (result.ok) sentCount += 1;
-    else {
-      // The phone's address expired (iOS does that). The app renews it the next time the person opens Lumen.
-      if (/UNREGISTERED|NOT_FOUND|INVALID_ARGUMENT/.test(result.error)) enabled = false;
-      console.log(`Senden an ${uid.slice(0, 6)}… fehlgeschlagen: ${result.status} ${result.error.slice(0, 160)}`);
-    }
+    // Expired addresses (iOS does that) are dropped; the app renews them the next time the person opens Lumen.
+    const all = await pushAll(p, TEXT[block], 'lumen-' + block);
+    result = all.result; devices = all.devices; enabled = all.anyLeft;
+    sentCount += all.okCount;
   }
   const blocks = sent.concat(due);
   const fields = { sent: { mapValue: { fields: { date: { stringValue: now.date }, blocks: { arrayValue: { values: blocks.map((b) => ({ stringValue: b })) } } } } } };
   let mask = 'updateMask.fieldPaths=sent';
   if (result) { fields.last = lastOf(result); mask += '&updateMask.fieldPaths=last'; }
+  if (devices) { fields.devices = typed(devices); mask += '&updateMask.fieldPaths=devices'; }
   if (!enabled) { fields.enabled = { booleanValue: false }; mask += '&updateMask.fieldPaths=enabled'; }
   await fetch(`${DB}/push/${uid}?${mask}`, { method: 'PATCH', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ fields }) });
 }

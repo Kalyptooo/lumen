@@ -6,6 +6,7 @@
 // Nobody is ever locked automatically here. E-mail reminders are not set up yet (billing.remindEmail is only stored).
 import { createRequire } from 'node:module';
 import { serviceAccount, accessToken, fieldsOf, patchFields } from './fb-rest.mjs';
+import { targetsOf } from './push-targets.mjs';
 import { mergeEvents } from './notify.mjs';
 const Billing = createRequire(import.meta.url)('../lumen-billing.js');
 
@@ -43,15 +44,17 @@ if (owed.length) {
   const adminEmails = (acc.adminEmails || []).map((e) => String(e).toLowerCase());
   const adminUids = Object.keys(members).filter((uid) => adminEmails.includes(String(members[uid].email || '').toLowerCase()));
   const send = async (uid, body, tag, link) => {
-    const t = pushes[uid];
-    if (!t || !t.token) return false;
-    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
-      method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
-      body: JSON.stringify({ message: { token: t.token, webpush: { headers: { Urgency: 'high' },
-        notification: { title: 'Lumen', body, icon: SITE + 'icon-180.png', tag }, fcm_options: { link } } } })
-    });
-    if (!res.ok) console.log(`Senden an ${uid.slice(0, 6)}… fehlgeschlagen: ${res.status}`);
-    return res.ok;
+    let any = false;
+    for (const t of targetsOf(pushes[uid])) {
+      const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+        method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
+        body: JSON.stringify({ message: { token: t.token, webpush: { headers: { Urgency: 'high' },
+          notification: { title: 'Lumen', body, icon: SITE + 'icon-180.png', tag }, fcm_options: { link } } } })
+      });
+      if (!res.ok) console.log(`Senden an ${uid.slice(0, 6)}… (${t.label || 'Gerät'}) fehlgeschlagen: ${res.status}`);
+      any = any || res.ok;
+    }
+    return any;
   };
   const events = [];
   for (const o of owed) {
