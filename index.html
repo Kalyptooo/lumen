@@ -3219,10 +3219,34 @@ small.warn { color: var(--warn) !important; }
     if (!C.messaging) throw new Error('unsupported');
   }
   /* The address of this phone for reminders. It can change or expire (iOS does that), so it is renewed on every visit. */
+  /* Every device gets its own entry, so the phone and the computer both get reminders (before, the device opened last took over). */
+  function deviceId() {
+    let id = '';
+    try { id = localStorage.getItem('lumen-device') || ''; } catch (e) { /* private mode */ }
+    if (!/^d[a-z0-9]{6,}$/.test(id)) { id = 'd' + Math.random().toString(36).slice(2, 12); try { localStorage.setItem('lumen-device', id); } catch (e) { /* ignore */ } }
+    return id;
+  }
+  function deviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPod/.test(ua)) return 'iPhone';
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+    if (/Android/.test(ua)) return 'Android';
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Windows/.test(ua)) return 'Windows-PC';
+    return 'Gerät';
+  }
   async function registerDevice() {
     const reg = await navigator.serviceWorker.ready;
     const token = await C.messaging.getToken({ vapidKey: self.LUMEN_VAPID, serviceWorkerRegistration: reg });
-    await S.db.doc('push/' + S.uid).set({ token: token, enabled: true, times: times(), counts: planCfg().counts, updatedAt: nowISO() }, { merge: true });
+    const dev = {}; dev[deviceId()] = { token: token, label: deviceLabel(), at: nowISO() };
+    await S.db.doc('push/' + S.uid).set({ token: token, device: deviceLabel(), devices: dev, enabled: true, times: times(), counts: planCfg().counts, updatedAt: nowISO() }, { merge: true });
+  }
+  /* Shows a notification right here, without the server: tells at once whether this device lets Lumen through. */
+  function localTestPush() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') { toast('Lumen darf auf diesem Gerät noch keine Mitteilungen zeigen. Schalte die Erinnerungen ein oder erlaube sie in den Einstellungen.'); return; }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.showNotification('Lumen', { body: 'So sieht eine Erinnerung aus. Wenn du das liest, lässt dein ' + deviceLabel() + ' Lumen durch.', icon: 'icon-192.png', badge: 'badge-96.png', tag: 'lumen-local' });
+    }).then(function () { toast('Gesendet. Siehst du sie nicht, blockiert das Gerät Mitteilungen von Lumen.'); }, function () { toast('Das ging auf diesem Gerät nicht.'); });
   }
   async function refreshPush() {
     const can = standalone() && 'Notification' in window && 'serviceWorker' in navigator && C.firebase;
@@ -3272,7 +3296,9 @@ small.warn { color: var(--warn) !important; }
       h('p', { class: 'hint', text: on
         ? 'Lumen erinnert dich um ' + t.morgen + ', ' + t.mittag + ' und ' + t.abend + ' Uhr, wenn die Etappe noch offen ist. Die Uhrzeiten änderst du oben bei den Etappen.'
         : 'Lumen kann dich zu den drei Etappen erinnern, aber nur, wenn noch etwas offen ist.' + (standalone() ? '' : ' Dafür musst du Lumen zuerst zum ' + homeWord() + ' hinzufügen und von dort öffnen.') }),
-      on ? btn('Test-Erinnerung schicken', 'secondary', function () { sendTestPush(redraw); }) : null,
+      on ? h('p', { class: 'hint', text: 'Zwei Tests: „Auf diesem Gerät“ zeigt sofort eine Mitteilung, ohne Internet. „Über den Server“ kommt innerhalb von 15 Minuten auf alle deine Geräte, so wie eine echte Erinnerung.' }) : null,
+      on ? btn('Auf diesem Gerät testen', 'secondary', localTestPush) : null,
+      on ? btn('Über den Server testen', 'secondary', function () { sendTestPush(redraw); }) : null,
       on ? btn('Erinnerungen ausschalten', 'secondary', function () { disablePush(redraw); })
         : btn(pushBusy ? 'Einen Moment …' : 'Erinnerungen einschalten', 'primary', function () { enablePush(redraw); }, pushBusy || !standalone()));
   }
