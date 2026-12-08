@@ -179,6 +179,9 @@ try {
 watch.at = new Date(now).toISOString();
 
 const save = { usage, watch };
+// The job's own operation count (tools/count-ops.mjs) keeps only the last 8 quota days.
+const ops = accessDoc.serverOps || {}, opsKeep = Object.keys(ops).sort().slice(-8);
+if (opsKeep.length < Object.keys(ops).length) save.serverOps = Object.fromEntries(opsKeep.map((k) => [k, ops[k]]));
 const merged = mergeEvents(accessDoc.events, first ? add.filter((e) => /^(usage|facts|weekly)/.test(e.key)) : add, now);
 if (merged.added.length) save.events = merged.events;
 await patchFields(`${DB}/config/access`, auth, save);
