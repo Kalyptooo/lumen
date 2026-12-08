@@ -21,6 +21,12 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           NODE_OPTIONS: --import ./tools/count-ops.mjs
+      # Admin messages, chat pings, questions from the website, streak and come-back notes (tools/send-extra.mjs).
+      - run: node tools/send-extra.mjs
+        continue-on-error: true
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          NODE_OPTIONS: --import ./tools/count-ops.mjs
       # Once a day from 09:00: payment reminders to people and admins (tab "Monetarisierung"). Never blocks the reminders.
       - run: node tools/billing-reminders.mjs
         continue-on-error: true
