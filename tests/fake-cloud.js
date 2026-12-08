@@ -104,6 +104,10 @@
     store['config/access'] = { adminEmails: ['test@example.com'], invited: ['anna@example.com'] };
     store['members/' + UID] = { email: 'test@example.com', name: 'Test', lastSeen: '2026-11-12' };
     store['members/other-2'] = { email: 'anna@example.com', name: 'Anna', lastSeen: '2026-11-10' };
+    // Lumen's own operation count for the tab "Auslastung" (key: Pacific date of today).
+    const opsDay = 'd' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
+    store['members/other-2'].ops = { xtest123: {} };
+    store['members/other-2'].ops.xtest123[opsDay] = { r: 812, w: 64, d: 2 };
     store['digest/other-2'] = { activeDays: [new Date().toISOString().slice(0, 10)], practiceDays: [new Date().toISOString().slice(0, 10)], seenCount: 12, streak: 2, lastDay: '2026-11-10', knownIds: ['2026-11-11-1'],
       areaAccuracy: { geld: { read: 3, answered: 4, pct: 75 } }, reports: [{ factId: '2026-11-12-2', note: 'Zahl stimmt nicht', reportedAt: '2026-11-11T08:00:00.000Z' }], updatedAt: '2026-11-10T19:00:00.000Z' };
     save();

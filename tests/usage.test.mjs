@@ -58,3 +58,28 @@ test('messages: no duplicates, newest 60 kept', () => {
   assert.equal(c.events[59].title, 'T69');
 });
 console.log(`Auslastung und Meldungen: ${n} Tests bestanden`);
+
+// Lumen's own count (members/{uid}.ops.{device}.d<Pacific date> and config/access.serverOps) stands in without billing.
+{
+  const NOW2 = Date.parse('2026-12-08T20:00:00Z'); // 12:00 in California
+  assert.equal(U.opsKey(NOW2), 'd20261208');
+  assert.equal(U.opsKey(Date.parse('2026-12-08T07:00:00Z')), 'd20261207');
+  const members = {
+    a: { ops: { x1: { d20261208: { r: 100, w: 10, d: 1 }, d20261207: { r: 50, w: 5, d: 0 } }, x2: { d20261208: { r: 20, w: 2, d: 0 } } } },
+    b: { ops: { x3: { d20261208: { r: 30, w: 3, d: 0 }, bad: { r: 9999 } } } },
+    c: {}
+  };
+  const fs = U.countedFirestore(members, { d20261208: { r: 400, w: 73 } }, NOW2);
+  assert.equal(fs.today, '2026-12-08');
+  assert.equal(fs.counted, true);
+  const t = fs.days.find((d) => d.date === '2026-12-08');
+  assert.deepEqual([t.reads, t.writes, t.deletes], [550, 88, 1]);
+  assert.equal(fs.days.find((d) => d.date === '2026-12-07').reads, 50);
+  const a = U.assess({ at: '2026-12-08T19:30:00Z', monitoring: { ok: false, error: 'requires billing' }, firestore: fs }, 2, NOW2);
+  assert.equal(a.lacksAccess, false);
+  assert.equal(a.counted, true);
+  assert.match(a.items[0].text, /550 von 50.000 heute \(von Lumen selbst gezählt\)/);
+  const empty = U.countedFirestore({}, null, NOW2);
+  assert.equal(empty.days.length, 1);
+  console.log('ok  eigene Zählung');
+}
