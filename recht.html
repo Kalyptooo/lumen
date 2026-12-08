@@ -37,6 +37,8 @@ a{color:#0071e3}@media(prefers-color-scheme:dark){a{color:#6cb6ff}}
 <li><b>Freundesrunden und Familie</b>, nur wenn du beitrittst (lit a und b): Mitglieder einer Runde sehen Vorname, Serie und Anzahl; Mitglieder einer Familie sehen Name und E-Mail.</li>
 <li><b>Erinnerungen</b>, nur wenn du sie einschaltest (lit a): Gerätekennung und Uhrzeiten.</li>
 <li><b>Zahlungen</b> (lit b und c): Betrag, Zeitpunkt, Name und Verwendungszweck der Überweisung, Dauer der Freischaltung.</li>
+<li><b>Nachrichten an das Team</b>, nur wenn du schreibst (lit b): deine Nachrichten in der App und unsere Antworten. Fragen über die Website mit der E-Mail-Adresse, die du freiwillig angibst, nur um dir zu antworten.</li>
+<li><b>Seitenaufrufe</b> (lit f): Wir zählen nur, wie oft eine Seite pro Tag geöffnet wurde. Ohne Cookies, ohne IP-Adresse, ohne Bezug zu dir.</li>
 <li><b>Technische Zugriffsdaten und App-Fehler</b>: Sicherheit und Betrieb (lit f).</li>
 </ul>
 <h3>Cookies und Speicher auf deinem Gerät</h3>
@@ -71,6 +73,8 @@ a{color:#0071e3}@media(prefers-color-scheme:dark){a{color:#6cb6ff}}
 <p><b>Muster:</b> „Hiermit widerrufe ich meinen Vertrag über Lumen. Bestellt am: … / Name: … / Anschrift: … / Datum: …“</p>
 <p>Stand: Dezember 2026</p>
 <script src="lumen-prices.js"></script>
+<script src="lumen-stats.js"></script>
+<script>if (window.LumenStats) window.LumenStats.count('recht');</script>
 <script>
 document.querySelectorAll('[data-legal]').forEach(function (el) { el.classList.add('missing'); });
 fetch('https://firestore.googleapis.com/v1/projects/lumen-f76be/databases/(default)/documents/config/public').then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {

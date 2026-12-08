@@ -137,8 +137,16 @@ Nur bei freiem Webzugriff und wenn für heute noch keine Ausgabe existiert.
 4. `node tools/lumen-weekly.mjs news news.json` prüft und baut die Ausgabe. Trage `newsDate` = heutiges Datum in `out/run.json` ein (ohne Ausgabe: Grund in `notes`).
 5. `node tools/lumen-weekly.mjs apply`, dann committen und pushen.
 
+### Teil D: Mythos des Tages
+
+Zu jedem Tag gibt es zusätzlich einen weit verbreiteten Irrtum, den die App unter den Fakten zeigt („Stimmt das?“ und dann die Auflösung).
+
+1. `node tools/lumen-weekly.mjs myths` nennt die Tage ohne Mythos (heute bis heute plus 28).
+2. Schreibe für diese Tage `myths.json` als Array: `{"date":"YYYY-MM-DD","area":"natur","claim":"…","truth":"…"}`. `claim` ist der Irrtum als kurze Aussage (höchstens 110 Zeichen), `truth` erklärt in 25 bis 70 Wörtern, was wirklich stimmt und woher der Irrtum kommt. Nur sehr bekannte Irrtümer, die viele Menschen glauben, und nur klar widerlegte (prüfe heikle per Websuche). Keine Gesundheitsratschläge oder Dosierungen, keine Streitthemen, keine Emojis. Bereiche abwechseln.
+3. `node tools/lumen-weekly.mjs myths myths.json` prüft und speichert direkt nach `data/myths/`. Bei FEHLER korrigieren und erneut ausführen. Danach committen und pushen.
+
 ### Abschluss
 
-Trage in `out/run.json` unter `notes` zwei bis drei Sätze ein: was erledigt wurde, was ausgelassen wurde und warum, und Auffälligkeiten. Führe ein letztes Mal `node tools/lumen-weekly.mjs apply` aus, committe und pushe. Prüfe mit `git log origin/main -1`, dass der Push angekommen ist. Antworte dann mit einem kurzen Bericht auf Deutsch: Zahl der neuen Fakten, letzter Vorratstag, Ausgabe „Aktuell“ (ja oder nein, mit Grund), bearbeitete Fehlermeldungen, Auffälligkeiten.
+Trage in `out/run.json` unter `notes` zwei bis drei Sätze ein: was erledigt wurde, was ausgelassen wurde und warum, und Auffälligkeiten. Führe ein letztes Mal `node tools/lumen-weekly.mjs apply` aus, committe und pushe. Prüfe mit `git log origin/main -1`, dass der Push angekommen ist. Antworte dann mit einem kurzen Bericht auf Deutsch: Zahl der neuen Fakten, Zahl der neuen Mythen, letzter Vorratstag, Ausgabe „Aktuell“ (ja oder nein, mit Grund), bearbeitete Fehlermeldungen, Auffälligkeiten.
 
 Scheitert der Push (zum Beispiel mit 403), versuche es einmal erneut. Scheitert er wieder, sende, falls PushNotification verfügbar ist, genau eine Mitteilung: „Lumen: Die Wochenaufgabe konnte nicht ins GitHub-Archiv schreiben.“

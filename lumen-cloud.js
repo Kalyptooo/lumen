@@ -87,6 +87,10 @@
           })).then(function (docs) { return docs.filter(Boolean); });
         });
       },
+      // Mythos des Tages: data/myths/<YYYY-MM>.json = { days: { "<date>": { claim, truth, area } } }, missing months are fine.
+      myths: function (month) {
+        return getJSON(base + 'myths/' + month + '.json?t=' + (manifest && manifest.updatedAt ? encodeURIComponent(manifest.updatedAt) : Date.now())).catch(function () { return null; });
+      },
       news: function (n) {
         return loadManifest().then(function (m) {
           const dates = (m.news || []).slice().sort().reverse().slice(0, n);

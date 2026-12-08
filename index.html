@@ -261,6 +261,7 @@ html.android .top { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 
   overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-block: 6px 28px; display: flex; flex-direction: column; gap: 16px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
+.seg, .daybar { touch-action: pan-y; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 13px; }
 .seg button { min-height: 44px; padding: 4px 6px; border: 0; border-radius: 10px; background: transparent; font-size: .875rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 650; }
@@ -619,15 +620,88 @@ details.more { border-top: .5px solid var(--line); }
 .introfoot .btn { width: 100%; max-width: 22rem; }
 @media (prefers-reduced-motion: no-preference) { .intro { animation: introin .35s ease-out; } .intro.leaving { opacity: 0; transition: opacity .22s; } }
 @keyframes introin { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ---------- Serie, Mythos, Chat, Gemeinsam lernen ---------- */
+.topright { display: flex; align-items: center; gap: 8px; }
+.streakpill { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 750; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.streakpill svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.streakpill.done { background: #ff8a001f; color: #f97316; }
+.streakpill.done svg { fill: #f97316; stroke: #f97316; }
+.streakpill.risk { color: #f97316; box-shadow: inset 0 0 0 1.5px #f9731680; }
+.iconbtn.badge { position: relative; }
+.iconbtn.badge::after { content: ''; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; border: 2px solid var(--bg); }
+.streakhero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 4px; color: var(--muted); }
+.streakhero .bigflame svg, .party .bigflame svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.streakhero.done { color: #f97316; }
+.streakhero.done .bigflame svg, .party .bigflame svg { fill: #f97316; stroke: #f97316; }
+.streakhero b { font-size: 3.25rem; line-height: 1; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.sweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 4px; }
+.sday { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: .75rem; }
+.sdot { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; }
+.sdot svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.sday.on .sdot { background: #f97316; color: #fff; }
+.sday.on .sdot svg { fill: #fff; stroke: #fff; }
+.sday.saved .sdot { background: var(--accent-soft); color: var(--accent); }
+.sday.now small { color: var(--text); font-weight: 700; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.inlineicon svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.card.party { align-items: center; text-align: center; margin-bottom: 14px; gap: 8px; display: flex; flex-direction: column; }
+.card.risk { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: #c2410c; background: #ff8a0014; border: 0; padding: 12px 16px; }
+.card.risk .text { color: var(--text); font-size: .9375rem; }
+.card.risk .inlineicon svg { width: 24px; height: 24px; color: #f97316; }
+.card.myth { margin-top: 14px; gap: 10px; display: flex; flex-direction: column; }
+.card.myth .title { font-size: 1.1875rem; }
+.mythtag { display: inline-block; align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: .8125rem; }
+.btn.ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.ibtn .bi svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.navicon.big svg { width: 26px; height: 26px; }
+.newdot { color: #fff !important; background: #ff3b30; border-radius: 999px; padding: 1px 8px; font-weight: 700; }
+.chatlog { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding: 4px 0 10px; }
+.bubble { max-width: 82%; padding: 8px 12px; border-radius: 18px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.bubble p { margin: 0; white-space: pre-wrap; }
+.bubble small { font-size: .6875rem; opacity: .7; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
+.bubble.them { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 6px; }
+.bubble .who { font-weight: 700; opacity: .8; }
+.chatsend { display: flex; gap: 8px; align-items: flex-end; }
+.chatsend textarea { flex: 1; min-height: 44px; max-height: 140px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); font: inherit; font-size: max(16px, 1rem); resize: none; }
+.sendbtn { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.sendbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sendbtn[disabled] { opacity: .5; }
+
+/* ---------- device sizes: phone (as above), tablet, computer; phones only upright ---------- */
+.turn { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .turn { display: flex; position: fixed; inset: 0; z-index: 9999; background: var(--bg); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-weight: 600; }
+  .turn svg { width: 48px; height: 48px; color: var(--brand); }
+}
+@media (min-width: 700px) {
+  html { font-size: 106.25%; }
+  .app, .sheet { max-width: 42rem; }
+  .main { padding-left: 24px; padding-right: 24px; }
+  .card { padding: 24px; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .app, .sheet { max-width: 46rem; }
+  .top { padding-top: 28px; }
+  .main { padding-bottom: 48px; }
+  .tabs { left: max(16px, calc(50% - 23rem - 7.5rem)); top: 50%; bottom: auto; transform: translateY(-50%); width: 5.75rem; grid-template-columns: 1fr; border-radius: 28px; gap: 4px; }
+  .tabs button { min-height: 64px; border-radius: 22px; }
+  .sheet { bottom: 24px; border-radius: 24px; max-height: calc(100% - 48px); }
+  .toast { bottom: 32px; }
+}
 </style>
 </head>
 <body>
+<div class="turn" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg><p>Bitte dreh dein Handy ins Hochformat.</p></div>
 <div class="app" id="app">
   <header class="top">
     <div class="brand"><button class="backbtn" id="btnBack" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Du</span></button><h1 id="viewTitle">Heute</h1><p class="status" id="statusLine" aria-live="polite"></p></div>
+    <div class="topright"><button class="streakpill" id="btnStreak" type="button" hidden aria-label="Serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.2-5.3 3.6-7.5.4 1.6 1.2 2.7 2.3 3.3-.2-3.6 1.4-6.4 4-8.6-.3 3 1 5.1 2.4 7 .9 1.3 1.7 2.9 1.7 5 0 4-3.4 7-7.5 7z"/></svg><b>0</b></button>
     <button class="iconbtn" id="btnProgress" type="button" aria-label="Du: Statistik und Einstellungen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
-    </button>
+    </button></div>
   </header>
   <main class="main" id="main" tabindex="-1">
     <div class="ptr" id="ptr" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -671,6 +745,7 @@ details.more { border-top: .5px solid var(--line); }
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="lumen-cloud.js"></script>
+<script src="lumen-stats.js"></script>
 <script src="lumen-billing.js"></script>
 <script id="lumen-logic">
 /* Lumen logic: pure functions only (no DOM, no storage, no network).
@@ -1023,13 +1098,15 @@ details.more { border-top: .5px solid var(--line); }
     };
   }
   /* The one next step shown on "Heute". */
+  /* pending.newFirst (setting "Zuerst Neues"): an open stage comes before the review and the catch-up. */
   function nextStep(model, pending) {
     const p = pending || {};
+    const withFacts = model.blocks.filter(function (b) { return b.total > 0; });
+    const open = withFacts.filter(function (b) { return !b.done && b.unlocked; })[0];
+    if (p.newFirst && open) return { type: 'stage', block: open.block };
     if (p.quiz > 0) return { type: 'quiz', count: p.quiz };
     if (p.catchup > 0) return { type: 'catchup', count: p.catchup };
-    const withFacts = model.blocks.filter(function (b) { return b.total > 0; });
     if (!withFacts.length) return { type: 'empty' };
-    const open = withFacts.filter(function (b) { return !b.done && b.unlocked; })[0];
     if (open) return { type: 'stage', block: open.block };
     const locked = withFacts.filter(function (b) { return !b.done; })[0];
     if (locked) return { type: 'locked', block: locked.block, time: locked.time };
@@ -1047,13 +1124,30 @@ details.more { border-top: .5px solid var(--line); }
   function dayCounts(rec) {
     return !!(rec && ((Array.isArray(rec.blocksDone) && rec.blocksDone.length > 0) || rec.quizDone || rec.practiced || rec.catchupRead));
   }
-  function streak(days, today) {
+  /* The streak counts learning days in a row. Every 7 learning days earn a protection day (at most 2 saved), which
+     bridges a missed day by itself; it does not add to the streak. Today does not break it until the day is over. */
+  const MILESTONES = [3, 7, 14, 30, 50, 100, 150, 200, 365, 500, 1000];
+  function streakInfo(days, today) {
     const d = days || {};
-    let cur = dayCounts(d[today]) ? today : addDays(today, -1);
-    let n = 0;
-    while (dayCounts(d[cur])) { n += 1; cur = addDays(cur, -1); }
-    return n;
+    const list = Object.keys(d).filter(function (k) { return isDateStr(k) && k < today && dayCounts(d[k]); }).sort();
+    let run = 0, used = 0, gap = 0, saved = [];
+    if (list.length) {
+      let cur = list[0];
+      const end = addDays(today, -1);
+      while (cur <= end) {
+        if (dayCounts(d[cur])) { run += 1; gap = 0; }
+        else if (run > 0 && gap < 2 && Math.floor(run / 7) - used > 0) { used += 1; gap += 1; saved.push(cur); }
+        else { run = 0; used = 0; gap = 0; saved = []; }
+        cur = addDays(cur, 1);
+      }
+    }
+    const doneToday = dayCounts(d[today]);
+    const streak = run + (doneToday ? 1 : 0);
+    const freezes = Math.max(0, Math.min(2, Math.floor(streak / 7) - used));
+    const next = MILESTONES.filter(function (m) { return m > streak; })[0] || null;
+    return { streak: streak, doneToday: doneToday, atRisk: run > 0 && !doneToday, freezes: freezes, bridged: saved, next: next, milestone: doneToday && MILESTONES.indexOf(streak) !== -1 };
   }
+  function streak(days, today) { return streakInfo(days, today).streak; }
   function mondayOf(dateStr) { return addDays(dateStr, -((weekdayOf(dateStr) + 6) % 7)); }
   function bestStreak(days) {
     const list = Object.keys(days || {}).filter(function (d) { return isDateStr(d) && dayCounts(days[d]); }).sort();
@@ -1303,7 +1397,7 @@ details.more { border-top: .5px solid var(--line); }
     blockUnlocked: blockUnlocked, todayModel: todayModel, nextStep: nextStep, isReleased: isReleased,
     dayCounts: dayCounts, streak: streak, bestStreak: bestStreak, mondayOf: mondayOf, youStats: youStats, learnedCount: learnedCount, statusLine: statusLine,
     pushRecent: pushRecent, areaStats: areaStats, knownIds: knownIds, normalizeWeights: normalizeWeights,
-    buildDigest: buildDigest, sameDigest: sameDigest,
+    buildDigest: buildDigest, sameDigest: sameDigest, streakInfo: streakInfo, MILESTONES: MILESTONES,
     pickNews: pickNews, newsLine: newsLine, safeUrl: safeUrl,
     isReportHandled: isReportHandled, reportStatus: reportStatus, reportStatusText: reportStatusText,
     openReports: openReports, latestReport: latestReport, researchStatus: researchStatus, openResearch: openResearch,
@@ -1334,6 +1428,13 @@ details.more { border-top: .5px solid var(--line); }
     people: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/>'),
     sliders: svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),
     person: svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'),
+    flame: svg('<path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.2-5.3 3.6-7.5.4 1.6 1.2 2.7 2.3 3.3-.2-3.6 1.4-6.4 4-8.6-.3 3 1 5.1 2.4 7 .9 1.3 1.7 2.9 1.7 5 0 4-3.4 7-7.5 7z"/><path d="M12 21.5c-1.7 0-2.9-1.2-2.9-2.9 0-1.9 1.6-3 2.4-4.6.8 1.5 3.4 2.6 3.4 4.6 0 1.7-1.2 2.9-2.9 2.9z"/>'),
+    shield: svg('<path d="M12 3.5 5 6.2v5.3c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6.2z"/><path d="m9 12 2.2 2.2L15.3 10"/>'),
+    house: svg('<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'),
+    chat: svg('<path d="M20 12.2c0 4-3.6 7.3-8 7.3-1.2 0-2.3-.2-3.3-.6L4 20l1.2-3.7C4.4 15.1 4 13.7 4 12.2 4 8.2 7.6 5 12 5s8 3.2 8 7.2z"/>'),
+    send: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+    plusCircle: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+    share: svg('<path d="M12 3.5v11M8 7.5l4-4 4 4M6 11H5v9.5h14V11h-1"/>'),
     morgen: svg(arc + '<circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>', 'glyph', '40 40'),
     mittag: svg(arc + '<circle cx="20" cy="18" r="3.4" fill="currentColor"/>', 'glyph', '40 40'),
     abend: svg(arc + '<circle cx="28.5" cy="21.5" r="3.4" fill="currentColor"/>', 'glyph', '40 40')
@@ -1434,6 +1535,10 @@ details.more { border-top: .5px solid var(--line); }
   const typingIn = function (sheet) { const el = document.activeElement; return !!el && sheet.body.contains(el) && textControl(el) && el.type !== 'file'; };
   function btn(label, kind, onclick, disabled) {
     return h('button', { class: 'btn ' + kind, type: 'button', text: label, onclick: onclick, disabled: !!disabled });
+  }
+  /* A button with a simple line icon in front of the label. */
+  function ibtn(icon, label, kind, onclick, disabled) {
+    return h('button', { class: 'btn ibtn ' + kind, type: 'button', onclick: onclick, disabled: !!disabled }, h('span', { class: 'bi', html: icon }), h('span', { text: label }));
   }
   const nowISO = function () { return new Date().toISOString(); };
   const parts = function () { return L.viennaParts(S.now); };
@@ -1583,7 +1688,9 @@ details.more { border-top: .5px solid var(--line); }
     });
     // Users do not steer topics; the admin decides that for everyone.
     delete next.wish; delete next.areaWeights; delete next.settingsChangedAt; delete next.research;
-    next.streak = L.streak(S.ls.days, today());
+    const si = L.streakInfo(S.ls.days, today());
+    next.streak = si.streak;
+    next.freezes = si.freezes;
     next.lastDay = Object.keys(S.ls.days).sort().pop() || null;
     next.name = (S.authUser && S.authUser.displayName) || '';
     const from = L.addDays(today(), -29);
@@ -1802,6 +1909,8 @@ details.more { border-top: .5px solid var(--line); }
   }
   function loadSide() {
     const quiet = function () {};
+    loadChat();
+    countView('app');
     C.content.manifest().then(function (m) {
       S.manifest = m;
       S.handledUntil = m.reportsHandledUntil || null;
@@ -1976,7 +2085,8 @@ details.more { border-top: .5px solid var(--line); }
       h('p', { class: 'text', text: 'Preis: ' + B.euro(B.PRICE) + ' im Monat. In der Familie zahlt jede weitere Person nur ' + B.euro(B.FAMILY_EXTRA) + '.' }),
       h('p', { class: 'hint', text: 'Dein Lernstand bleibt gespeichert. Sobald du freigeschaltet bist, geht es genau dort weiter.' }),
       h('p', { class: 'hint' }, h('a', { href: 'recht.html#agb', text: 'AGB' }), ' · ', h('a', { href: 'recht.html#widerruf', text: 'Widerruf' }), ' · ', h('a', { href: 'recht.html#impressum', text: 'Impressum' })),
-      btn('Familie anlegen oder beitreten', 'secondary', openFamilySheet),
+      ibtn(ICON.chat, 'Nachricht an das Team', 'secondary', openChat),
+      ibtn(ICON.house, 'Familie anlegen oder beitreten', 'secondary', openFamilySheet),
       btn('Erneut prüfen', 'primary', function () { location.reload(); }),
       btn('Abmelden', 'link', signOut),
       btn('Konto löschen', 'link', openDeleteAccount));
@@ -2076,8 +2186,7 @@ details.more { border-top: .5px solid var(--line); }
     let line = '';
     if (S.phase === 'ready') {
       if (S.tab === 'today') {
-        const st = L.streak(S.ls.days, today());
-        line = L.formatDay(today(), { long: true }) + (st > 1 ? ' · ' + st + ' Tage in Folge' : '');
+        line = L.formatDay(today(), { long: true });
       } else if (S.tab === 'practice') {
         const due = refreshIds().length;
         line = L.learnedCount(S.ls.states) + ' Fakten gelernt' + (due ? ' · ' + due + ' fällig' : '');
@@ -2096,6 +2205,12 @@ details.more { border-top: .5px solid var(--line); }
     const outside = S.phase === 'signin' || S.phase === 'verify' || S.phase === 'denied' || S.phase === 'install';
     document.querySelector('.tabs').hidden = outside;
     headerButton(sub);
+    streakPill(sub);
+    if (S.phase === 'ready' && !S.chatHash && location.hash === '#chat') {
+      S.chatHash = true;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+      setTimeout(openChat, 0);
+    }
     if (outside) S.tab = 'today';
     const before = VIEWS.filter(function (p) { return !$(p[1]).hidden; })[0];
     VIEWS.forEach(function (pair, i) {
@@ -2133,8 +2248,19 @@ details.more { border-top: .5px solid var(--line); }
     if (S.phase === 'ready') slideIn(el, 'swap');
   }
   /* Top right: your initial on the other tabs (opens Du), a gear on Du (opens Einstellungen), nothing on a sub-page. */
+  function streakPill(sub) {
+    const p = $('btnStreak');
+    if (S.phase !== 'ready' || sub) { p.hidden = true; return; }
+    const si = streakNow();
+    p.hidden = false;
+    p.querySelector('b').textContent = String(si.streak);
+    p.classList.toggle('done', si.doneToday);
+    p.classList.toggle('risk', si.atRisk);
+    p.setAttribute('aria-label', 'Serie: ' + si.streak + (si.streak === 1 ? ' Tag' : ' Tage') + (si.doneToday ? ', heute geschafft' : (si.streak ? ', heute noch offen' : '')));
+  }
   function headerButton(sub) {
     const b = $('btnProgress'), initial = firstName().charAt(0).toUpperCase();
+    b.classList.toggle('badge', S.phase === 'ready' && chatUnread());
     const mode = S.phase !== 'ready' || sub ? 'none' : (S.tab === 'you' ? 'gear' : (initial ? 'i:' + initial : 'person'));
     b.hidden = mode === 'none';
     if (b.dataset.mode === mode) return;
@@ -2185,6 +2311,7 @@ details.more { border-top: .5px solid var(--line); }
       S.pick = null;
     }
     return L.nextStep(model, {
+      newFirst: settings().order === 'new',
       quiz: S.later.quiz ? 0 : pend.quiz,
       catchup: (S.later.catchup || rec.catchupSkipped) ? 0 : pend.catchup
     });
@@ -2199,6 +2326,7 @@ details.more { border-top: .5px solid var(--line); }
       root.appendChild(h('div', { class: 'card notice' }, h('p', { class: 'text', text: notice.text }),
         btn('Ausblenden', 'link', function () { writePriv('settings', { noticeSeen: notice.at }); })));
     }
+    append(root, streakBanner());
     const model = todayModel();
     syncBlocksDone(model);
     if (model.blocks.reduce(function (n, b) { return n + b.total; }, 0) < planCfg().total) ensureAhead();
@@ -2214,6 +2342,7 @@ details.more { border-top: .5px solid var(--line); }
     }
     if (S.flow) append(root, readCard(S.flow));
     append(root, laterList());
+    if (!S.flow) append(root, mythCard());
   }
   /* A stage whose facts were all marked elsewhere (archive, "Kenn ich schon") is recorded as done too. */
   function syncBlocksDone(model) {
@@ -2268,7 +2397,8 @@ details.more { border-top: .5px solid var(--line); }
     if (step.type === 'done') {
       return h('div', { class: 'card hero' }, h('h2', { class: 'title', text: 'Für heute geschafft' }),
         h('p', { class: 'lead', text: 'Morgen geht es weiter.' }),
-        btn('Mehr üben', 'secondary', function () { S.tab = 'practice'; startQuiz('random', 'pflow'); }, S.busy));
+        h('div', { class: 'actions' }, btn('Mehr üben', 'secondary', function () { S.tab = 'practice'; startQuiz('random', 'pflow'); }, S.busy),
+          ibtn(ICON.share, 'Freunde einladen', 'secondary', function () { openYou('friends'); })));
     }
     return h('div', { class: 'card hero' }, h('h2', { class: 'title', text: 'Heute keine neuen Fakten' }),
       h('p', { class: 'lead', text: 'Die nächste Ladung kommt am Sonntag.' }),
@@ -3196,7 +3326,7 @@ details.more { border-top: .5px solid var(--line); }
           h('b', { text: String(f.week || 0) }));
       })),
       h('p', { class: 'hint', text: 'Einladungscode: ' + B.showCode(code) }),
-      btn('Freunde einladen', 'primary', function () { shareCode('meine Lern-Runde', code); }),
+      ibtn(ICON.share, 'Freunde einladen', 'primary', function () { shareCode('meine Lern-Runde', code); }),
       btn('Runde verlassen', 'link', function () { leaveCircle(code, redraw); }));
   }
   function friendsView(redraw) {
@@ -3210,7 +3340,7 @@ details.more { border-top: .5px solid var(--line); }
     ].concat(codes.map(function (c) { return circleCard(c, redraw); })).concat([
       h('div', { class: 'section' }, codeForm('circleCode', 'Code von Freunden', 'Runde beitreten', function (c) { joinCircle(c, redraw); })),
       h('div', { class: 'section' }, h('label', { class: 'field' }, h('span', { text: 'Neue Runde' }), name),
-        btn('Runde anlegen', 'secondary', function () { createCircle(name.value.trim().slice(0, 30), redraw); }))
+        ibtn(ICON.plusCircle, 'Runde anlegen', 'secondary', function () { createCircle(name.value.trim().slice(0, 30), redraw); }))
     ]);
   }
   /* ---------- Familie: gemeinsam bezahlen ---------- */
@@ -3274,7 +3404,7 @@ details.more { border-top: .5px solid var(--line); }
     const code = B.normCode(settings().family);
     if (!code) {
       return [price, h('div', { class: 'section' }, codeForm('familyCode', 'Code deiner Familie', 'Familie beitreten', function (c) { joinFamily(c, redraw); })),
-        h('div', { class: 'section' }, btn('Neue Familie anlegen', 'primary', function () { createFamily(redraw); }))];
+        h('div', { class: 'section' }, ibtn(ICON.plusCircle, 'Neue Familie anlegen', 'primary', function () { createFamily(redraw); }))];
     }
     const f = S.family && S.family.code === code ? S.family : null;
     if (!f) { loadFamily(redraw); return [price, h('p', { class: 'hint', text: 'Lädt …' })]; }
@@ -3292,7 +3422,7 @@ details.more { border-top: .5px solid var(--line); }
             owner && uid !== S.uid ? btn('Entfernen', 'link', function () { removeFromFamily(uid, redraw); }) : h('b', { text: B.euro(uid === f.owner ? B.PRICE : B.FAMILY_EXTRA) }));
         }))),
       h('div', { class: 'section' }, n < B.FAMILY_MAX ? h('p', { class: 'hint', text: 'Einladungscode: ' + B.showCode(code) }) : null,
-        n < B.FAMILY_MAX ? btn('Familie einladen', 'primary', function () { shareCode('unsere Familie', code); }) : null,
+        n < B.FAMILY_MAX ? ibtn(ICON.share, 'Familie einladen', 'primary', function () { shareCode('unsere Familie', code); }) : null,
         h('p', { class: 'hint', text: 'Freigeschaltet wird nach der Überweisung vom Admin.' }),
         btn(owner ? 'Familie auflösen' : 'Familie verlassen', 'link', function () { removeFromFamily(S.uid, redraw); }))];
   }
@@ -3342,6 +3472,137 @@ details.more { border-top: .5px solid var(--line); }
     });
   }
 
+  /* ---------- Serie: protection days, milestones, the flame in the header ---------- */
+
+  function streakNow() { return L.streakInfo(S.ls.days, today()); }
+  function openStreak() { openSheet('Deine Serie', streakView); }
+  function streakView() {
+    const t = today(), si = streakNow(), best = Math.max(si.streak, L.bestStreak(S.ls.days));
+    const dots = [];
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = L.addDays(t, -i), on = L.dayCounts(S.ls.days[d]), saved = si.bridged.indexOf(d) !== -1;
+      dots.push(h('div', { class: 'sday' + (on ? ' on' : '') + (saved ? ' saved' : '') + (d === t ? ' now' : '') },
+        h('span', { class: 'sdot', html: on ? ICON.flame : (saved ? ICON.shield : '') }), h('small', { text: 'MDMDFSS'.charAt((L.weekdayOf(d) + 6) % 7) })));
+    }
+    const status = si.doneToday ? 'Heute geschafft. Bis morgen!' : (si.streak ? 'Heute noch offen: ein Fakt, die Wiederholung oder eine Übung reicht.' : 'Lern heute, dann beginnt deine Serie.');
+    return [
+      h('div', { class: 'streakhero' + (si.doneToday ? ' done' : '') }, h('span', { class: 'bigflame', html: ICON.flame }),
+        h('b', { text: String(si.streak) }), h('span', { text: si.streak === 1 ? 'Tag in Folge' : 'Tage in Folge' })),
+      h('p', { class: 'lead center', text: status }),
+      h('div', { class: 'sweek' }, dots),
+      si.next ? h('div', { class: 'section' }, h('div', { class: 'line' }, h('strong', { text: 'Nächstes Ziel: ' + si.next + ' Tage' }), h('span', { class: 'hint', text: 'noch ' + (si.next - si.streak) })),
+        h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round(100 * si.streak / si.next) + '%' }))) : null,
+      h('div', { class: 'section' }, h('div', { class: 'line' }, h('strong', {}, h('span', { class: 'inlineicon', html: ICON.shield }), ' Schutztage: ' + si.freezes), h('span', { class: 'hint', text: 'Rekord: ' + best })),
+        h('p', { class: 'hint', text: 'Für je 7 Lerntage bekommst du einen Schutztag, höchstens zwei. Vergisst du einen Tag, springt er von selbst ein und deine Serie bleibt.' })),
+      h('p', { class: 'hint pad', text: 'Ein Tag zählt, sobald du eine Etappe, die Wiederholung oder eine Übung fertig hast.' })
+    ];
+  }
+  function streakBanner() {
+    const si = streakNow(), t = today();
+    if (si.milestone && settings().streakParty !== t) {
+      if (S.partyAt !== t) { S.partyAt = t; setTimeout(function () { tick('double'); }, 0); }
+      return h('div', { class: 'card party' }, h('span', { class: 'bigflame', html: ICON.flame }),
+        h('h2', { class: 'title', text: si.streak + ' Tage in Folge!' }),
+        h('p', { class: 'lead', text: si.next ? 'Stark. Nächstes Ziel: ' + si.next + ' Tage.' : 'Unglaublich. Du bist eine Legende.' }),
+        btn('Weiter', 'primary', function () { writePriv('settings', { streakParty: t }); }));
+    }
+    if (si.atRisk && si.streak >= 2 && parts().minutes >= 17 * 60) {
+      return h('div', { class: 'card risk' }, h('span', { class: 'inlineicon', html: ICON.flame }),
+        h('p', { class: 'text', text: 'Deine Serie: ' + si.streak + ' Tage. ' + (si.freezes ? 'Heute ist noch offen. Ein Schutztag würde einspringen, aber ein Fakt reicht schon.' : 'Sie endet um Mitternacht. Ein Fakt reicht, damit sie bleibt.') }));
+    }
+    return null;
+  }
+
+  /* ---------- Mythos des Tages (data/myths/<YYYY-MM>.json, written by the weekly task) ---------- */
+
+  function loadMyths() {
+    const month = today().slice(0, 7);
+    if (!C.content.myths || (S.myths && S.myths.month === month)) return;
+    S.myths = { month: month, days: {} };
+    C.content.myths(month).then(function (doc) { S.myths = { month: month, days: (doc && doc.days) || {} }; render(); }, function () {});
+  }
+  function mythCard() {
+    loadMyths();
+    const m = S.myths && S.myths.days[today()];
+    if (!m || !m.claim) return null;
+    const open = !!dayRec().myth || S.mythOpen === today();
+    return h('section', { class: 'card myth', 'data-key': 'myth' }, h('p', { class: 'kicker', text: 'Mythos des Tages' }),
+      h('h2', { class: 'title', text: '„' + m.claim + '“' }),
+      open ? [h('p', { class: 'mythtag', text: 'Stimmt nicht.' }), h('p', { class: 'text', text: m.truth })]
+        : btn('Stimmt das?', 'secondary', function () { S.mythOpen = today(); saveDay(today(), { myth: true, ts: nowISO() }); render(); }));
+  }
+
+  /* ---------- Nachricht an das Lumen-Team: a 1:1 chat (chats/<uid>), answered from the admin page ---------- */
+
+  function chatRef() { return S.db && S.uid ? S.db.doc('chats/' + S.uid) : null; }
+  function loadChat() {
+    const ref = chatRef();
+    if (!ref || S.chatLoaded) return;
+    S.chatLoaded = true;
+    ref.get().then(function (s) { S.chat = s.exists ? s.data() : null; render(); }, function () { S.chatLoaded = false; });
+  }
+  function chatUnread() {
+    const c = S.chat, last = c && c.msgs && c.msgs[c.msgs.length - 1];
+    return !!(last && last.from === 'a' && c.readUser !== last.at);
+  }
+  function openChat() {
+    const ref = chatRef();
+    if (!ref) { toast('Das geht gerade nicht. Bitte später noch einmal versuchen.'); return; }
+    countView('chat');
+    const sheet = openSheet('Nachricht an das Team', function () { return chatView(sheet); });
+    const unsub = ref.onSnapshot(function (s) {
+      S.chat = s.exists ? s.data() : null;
+      const c = S.chat, last = c && c.msgs && c.msgs[c.msgs.length - 1];
+      if (last && last.from === 'a' && c.readUser !== last.at) ref.set({ readUser: last.at }, { merge: true }).catch(function () {});
+      sheet.draw();
+      const box = sheet.body.querySelector('.chatlog');
+      if (box) box.scrollTop = box.scrollHeight;
+    }, function () {});
+    sheet.onclose = function () { unsub(); render(); };
+  }
+  function chatView(sheet) {
+    const msgs = (S.chat && S.chat.msgs) || [];
+    const when = function (iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('de-AT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+    const send = function () {
+      const text = String(S.chatDraft || '').trim().slice(0, 1000), u = S.authUser || {};
+      if (!text || S.chatBusy) return;
+      S.chatBusy = true;
+      const next = msgs.concat([{ from: 'u', text: text, at: nowISO() }]).slice(-200);
+      chatRef().set({ msgs: next, name: u.displayName || '', email: String(u.email || '').toLowerCase(), lastAt: nowISO(), lastFrom: 'u', notify: 'admin', pingAt: null }, { merge: true })
+        .then(function () { S.chatDraft = ''; const ta = sheet.body.querySelector('textarea'); if (ta) ta.value = ''; tick('single'); },
+          function () { toast('Senden hat nicht geklappt. Bitte noch einmal versuchen.'); })
+        .then(function () { S.chatBusy = false; sheet.draw(); });
+    };
+    return [
+      h('div', { class: 'chatlog' }, msgs.length ? msgs.map(function (m) {
+        return h('div', { class: 'bubble ' + (m.from === 'a' ? 'them' : 'me') }, m.from === 'a' ? h('small', { class: 'who', text: 'Lumen-Team' }) : null,
+          h('p', { text: m.text }), h('small', { text: when(m.at) }));
+      }) : h('p', { class: 'hint center', text: 'Frag uns alles: zu Lumen, zum Bezahlen oder wenn etwas nicht klappt. Wir antworten so bald wie möglich, meist am selben Tag.' })),
+      h('div', { class: 'chatsend' },
+        h('textarea', { rows: '2', maxlength: '1000', placeholder: 'Deine Nachricht', 'aria-label': 'Deine Nachricht', value: S.chatDraft || '',
+          oninput: function (e) { S.chatDraft = e.target.value; } }),
+        h('button', { class: 'sendbtn', type: 'button', 'aria-label': 'Senden', html: ICON.send, disabled: !!S.chatBusy, onclick: send })),
+      h('p', { class: 'hint', text: 'Du bekommst eine Mitteilung, sobald wir antworten (wenn Erinnerungen an sind).' })
+    ];
+  }
+
+  /* Page views per day for the admin's Traffic tab, once per page and browser session, without personal data. */
+  function countView(page) { if (window.LumenStats) window.LumenStats.count(page); }
+
+  /* ---------- Gemeinsam lernen: friends and family, right on the Du page ---------- */
+
+  function togetherCard() {
+    const n = circleCodes().length, fam = B.normCode(settings().family);
+    const choice = function (icon, title, sub, fn) {
+      return h('button', { class: 'choice', type: 'button', onclick: fn }, h('span', { class: 'navicon big', html: icon }),
+        h('div', {}, h('strong', { text: title }), h('small', { text: sub })), h('span', { class: 'chev', html: ICON.next }));
+    };
+    return h('section', { class: 'card stat', 'data-key': 'st-together' }, h('p', { class: 'kicker', text: 'Gemeinsam lernen' }),
+      h('div', { class: 'choices' },
+        choice(ICON.people, 'Freunde', n ? (n === 1 ? 'In einer Runde' : 'In ' + n + ' Runden') : 'Serien vergleichen und anspornen', function () { openYou('friends'); }),
+        choice(ICON.house, 'Familie', fam ? 'Du bist dabei' : 'Jede weitere Person nur ' + B.euro(B.FAMILY_EXTRA) + ' im Monat', function () { openYou('family'); })));
+  }
+
   /* ---------- Fortschritt und Einstellungen ---------- */
 
   /* ---------- Du: statistics on top, then friends, settings and account as full pages ---------- */
@@ -3361,7 +3622,7 @@ details.more { border-top: .5px solid var(--line); }
     else if (page === 'family') content = familyView(redraw);
     else if (page === 'settings') content = settingsView();
     else if (page === 'account') content = accountView();
-    else content = statsView().concat([youMenu()]);
+    else { content = statsView(); content.splice(2, 0, togetherCard()); content.push(youMenu()); }
     append(root, h('div', { class: 'youpage' + (S.youMove ? ' ' + S.youMove : ''), 'data-key': 'you-' + (page || 'root') + '-' + S.youMove }, content));
   }
   function youMenu() {
@@ -3373,6 +3634,8 @@ details.more { border-top: .5px solid var(--line); }
       row('friends', 'Freunde', circleCodes().length ? String(circleCodes().length) : '', ICON.people),
       row('family', 'Familie', B.normCode(settings().family) ? 'Dabei' : '', ICON.person),
       row('settings', 'Einstellungen', '', ICON.sliders),
+      h('button', { class: 'navrow', type: 'button', onclick: openChat }, h('span', { class: 'navicon', html: ICON.chat }), h('span', { class: 'grow', text: 'Nachricht an das Team' }),
+        chatUnread() ? h('small', { class: 'newdot', text: 'Neu' }) : null, h('span', { class: 'chev', html: ICON.next })),
       row('account', 'Konto und Daten', '', ICON.person));
   }
   function statCard(key, kicker, number, unit, extra) {
@@ -3494,8 +3757,14 @@ details.more { border-top: .5px solid var(--line); }
   }
   function settingsView() {
     const t = times();
+    const order = settings().order === 'new' ? 'new' : 'review';
     return [
       planSection(),
+      h('div', { class: 'section' }, h('h3', { text: 'Reihenfolge' }),
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'Reihenfolge' }, [['review', 'Zuerst wiederholen'], ['new', 'Zuerst Neues']].map(function (o) {
+          return h('button', { type: 'button', text: o[1], 'aria-pressed': String(order === o[0]), onclick: function () { writePriv('settings', { order: o[0] === 'new' ? 'new' : null }); } });
+        })),
+        h('p', { class: 'hint', text: order === 'new' ? 'Erst die neuen Fakten der Etappe, danach die Wiederholung vom Vortag.' : 'Erst die Wiederholung vom Vortag, danach die neuen Fakten.' })),
       h('div', { class: 'section' },
         pushRow(t),
         h('label', { class: 'switchrow' }, h('span', { text: 'Haptik' }),
@@ -3580,6 +3849,7 @@ details.more { border-top: .5px solid var(--line); }
       scrollTop();
     });
   });
+  $('btnStreak').addEventListener('click', function () { if (S.phase === 'ready') openStreak(); });
   $('btnProgress').addEventListener('click', function () { if (S.phase === 'ready') openYou(S.tab === 'you' ? 'settings' : null); });
   $('btnBack').addEventListener('click', function () { openYou(null); });
   /* A light tick on every tap of a button, chip, switch or link-button. */
@@ -3639,7 +3909,7 @@ details.more { border-top: .5px solid var(--line); }
     };
     $('main').addEventListener('touchstart', function (e) {
       g = null;
-      if (e.touches.length !== 1 || S.phase !== 'ready' || S.sheets.length || e.target.closest('.chips, input, textarea, select, .options')) return;
+      if (e.touches.length !== 1 || S.phase !== 'ready' || S.sheets.length || e.target.closest('.chips, input, textarea, select, .options, .seg, .daybar, [data-slide]')) return;
       g = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, lock: '', samples: [] };
     }, { passive: true });
     $('main').addEventListener('touchmove', function (e) {

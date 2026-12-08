@@ -103,6 +103,37 @@ service cloud.firestore {
       allow create, update: if isSelf(uid) && isMember();
       allow delete: if isSelf(uid) || isAdmin();
     }
+    // 1:1 chat with the admins, one document per person: { msgs: [{ from: 'u'|'a', text, at }], notify, ... }.
+    // Also open to people whose access ended (questions about paying). Admins answer; the reminder job pings them.
+    match /chats/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isAdmin() || (isSelf(uid) && verified()
+        && request.resource.data.keys().hasOnly(['msgs', 'name', 'email', 'lastAt', 'lastFrom', 'notify', 'readUser', 'readAdmin', 'pingAt'])
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 200
+        && request.resource.data.get('email', '').lower() == email());
+      allow delete: if isAdmin() || isSelf(uid);
+    }
+    // Questions from the info website (no account): write once, only admins read them.
+    match /inbox/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['text', 'contact', 'at', 'page', 'notified'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.get('contact', '') is string && request.resource.data.get('contact', '').size() <= 120
+        && request.resource.data.get('page', '') is string && request.resource.data.get('page', '').size() <= 20
+        && request.resource.data.at == request.time && request.resource.data.notified == false;
+    }
+    // Page views per day, without cookies or personal data: anyone may raise one page counter by exactly 1.
+    match /stats/{day} {
+      function pages() { return ['app', 'info', 'recht', 'praesentation', 'chat']; }
+      allow read: if isAdmin();
+      allow create: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.keys().size() == 1
+        && request.resource.data.keys().hasOnly(pages()) && request.resource.data[request.resource.data.keys()[0]] == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(pages())
+        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys().toList()[0]]
+          == resource.data.get(request.resource.data.diff(resource.data).affectedKeys().toList()[0], 0) + 1;
+      allow delete: if isAdmin();
+    }
     match /data/users/{uid}/{docId} {
       allow read: if (isSelf(uid) && isMember()) || isAdmin();
       allow create, update: if isSelf(uid) && isMember();

@@ -76,4 +76,36 @@
     }, true);
   }
   window.LumenTouch = { haptics: haptics, label: label, equip: equip, setEnabled: setEnabled };
+
+  /* Segmented controls follow the finger, like on the iPhone: slide across them and the option under the finger is
+     chosen right away. Only for rows that fit on screen (scrolling rows keep scrolling). */
+  const SEG = '.seg, .filters, .daybar, [data-slide]';
+  let slide = null;
+  const groupKey = function (g) { return g.getAttribute('aria-label') || g.className; };
+  document.addEventListener('pointerdown', function (e) {
+    const g = e.isPrimary && e.target.closest ? e.target.closest(SEG) : null;
+    slide = g && g.scrollWidth <= g.clientWidth + 2 ? { x: e.clientX, y: e.clientY, key: groupKey(g), on: false, last: null } : null;
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!slide || !e.isPrimary) return;
+    const dx = Math.abs(e.clientX - slide.x), dy = Math.abs(e.clientY - slide.y);
+    if (!slide.on) {
+      if (dy > 12 && dy > dx) { slide = null; return; }
+      if (dx < 8) return;
+      slide.on = true;
+    }
+    const el = document.elementFromPoint(e.clientX, slide.y);
+    const b = el && el.closest ? el.closest('button') : null;
+    const g = b && b.closest(SEG);
+    if (!b || !g || b.disabled || b === slide.last || groupKey(g) !== slide.key) return;
+    slide.last = b;
+    if (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page') return;
+    b.click();
+  }, true);
+  const endSlide = function () {
+    if (slide && slide.on) ignoreClicksUntil = Date.now() + GHOST_MS;
+    slide = null;
+  };
+  document.addEventListener('pointerup', endSlide, true);
+  document.addEventListener('pointercancel', function () { slide = null; }, true);
 })();

@@ -145,6 +145,23 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
     @keyframes rise { from { opacity: .2; transform: translateY(50px) scale(.97); } to { opacity: 1; transform: none; } }
   }
 }
+
+/* Große Zahlen, die hochzählen, und Inhalte, die beim Scrollen sanft erscheinen. */
+.bignums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 16px; max-width: 48rem; margin: 0 auto; }
+@media (min-width: 44rem) { .bignums { grid-template-columns: repeat(4, 1fr); } }
+.bignums b { display: block; font-size: clamp(3rem, 11vw, 5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #0071e3, #8e44ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bignums span { display: block; margin-top: 8px; color: #6e6e73; font-size: 1rem; }
+.ask { display: flex; flex-direction: column; gap: 12px; max-width: 34rem; margin: 40px auto 0; text-align: left; }
+.ask textarea, .ask input { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #d2d2d7; border-radius: 16px; font: inherit; font-size: max(16px, 1.0625rem); background: transparent; color: inherit; resize: vertical; }
+.ask .open { align-self: center; border: 0; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .pop { opacity: 0; transform: translateY(24px) scale(.96); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .js .pop.in { opacity: 1; transform: none; }
+  .phone { animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+}
+@media (prefers-color-scheme: dark) { .bignums span { color: #a1a1a6; } .ask textarea, .ask input { border-color: #38383a; } }
 </style>
 </head>
 <body>
@@ -168,12 +185,20 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
   </div>
 </div></section>
 
-<section class="grey"><div class="wrap rise">
+<section class="grey"><div class="wrap">
+  <div class="bignums">
+    <div><b data-count="5">5</b><span>Fakten am Tag</span></div>
+    <div><b data-count="12">12</b><span>Themenbereiche</span></div>
+    <div><b data-count="2">2</b><span>Minuten pro Etappe</span></div>
+    <div><b data-count="120">120</b><span>Tage Abstand, wenn ein Fakt sitzt</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap rise">
   <h2>Drei kleine Momente.<br>Mehr braucht es nicht.</h2>
   <p class="lead">Neue Fakten werden über den Tag frei. Was offen bleibt, wartet auf dich.</p>
   <div class="times"><div><b>7:00</b><span>1 Fakt</span></div><div><b>12:00</b><span>1 Fakt</span></div><div><b>18:00</b><span>3 Fakten</span></div></div>
   <p class="fine">So ist es voreingestellt. Uhrzeiten und Menge änderst du selbst.</p>
-  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section class="black"><div class="wrap">
@@ -183,7 +208,6 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
     <fieldset><legend id="q"></legend><div id="opts"></div></fieldset>
     <div class="answer" id="answer" role="status" aria-live="polite" hidden></div>
   </div>
-  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section><div class="wrap rise">
@@ -191,19 +215,20 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
   <p class="lead">Richtig beantwortet, wächst der Abstand. Falsch, kommt der Fakt bald wieder.</p>
   <div class="days" aria-label="Nach 1, 3, 7, 14, 30, 60 und 120 Tagen"><span>1</span><span>3</span><span>7</span><span>14</span><span>30</span><span>60</span><span>120</span></div>
   <p class="fine">Tage bis zur nächsten Frage</p>
-  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section class="grey"><div class="wrap">
   <h2>Und noch einiges mehr.</h2>
   <div class="rows">
+    <div class="rise"><h3>Deine Serie</h3><p>Jeder Lerntag lässt die Flamme wachsen. Für je 7 Tage gibt es einen Schutztag, falls du einmal einen vergisst.</p></div>
+    <div class="rise"><h3>Mythos des Tages</h3><p>Jeden Tag ein Irrtum, den fast alle glauben, und was wirklich stimmt.</p></div>
     <div class="rise"><h3>Aktuell</h3><p>Die großen Nachrichten der Woche, knapp erklärt.</p></div>
     <div class="rise"><h3>Üben und Nachholen</h3><p>Fällige Fakten auffrischen oder verpasste Tage in kleinen Portionen nachholen.</p></div>
     <div class="rise"><h3>Archiv und Statistik</h3><p>Alles Gelesene mit Suche. Du siehst, was schon sitzt.</p></div>
     <div class="rise"><h3>Freundesrunden</h3><p>Mit einem Code beitreten und vergleichen, wer diese Woche wie viel gelernt hat. Außerhalb der Runde sieht das niemand.</p></div>
     <div class="rise"><h3>Auf jedem Gerät</h3><p>iPhone und Android über den Startbildschirm, mit Erinnerungen. Am Computer im Browser.</p></div>
+    <div class="rise"><h3>Direkt zu uns</h3><p>Eine Frage? In der App schreibst du uns unter „Du → Nachricht an das Team“ und bekommst eine Mitteilung, sobald wir antworten.</p></div>
   </div>
-  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
 </div></section>
 
 <section id="preise"><div class="wrap">
@@ -226,12 +251,25 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
     <details><summary>Wie funktioniert die Familie?</summary><p>Unter „Du → Familie“ anlegen und den Code weitergeben.</p></details>
     <details><summary>Kann ich mein Konto löschen?</summary><p>Ja, jederzeit unter „Du → Konto und Daten“.</p></details>
   </div>
-  <div class="again"><a class="open" href="./">Lumen öffnen</a></div>
+</div></section>
+
+<section id="fragen"><div class="wrap">
+  <h2>Noch Fragen?</h2>
+  <p class="lead">Schreib uns einfach. Wir antworten so bald wie möglich.</p>
+  <form class="ask" id="ask">
+    <label for="askText" class="sr">Deine Frage</label>
+    <textarea id="askText" rows="4" maxlength="1000" required placeholder="Deine Frage"></textarea>
+    <label for="askContact" class="sr">E-Mail für die Antwort</label>
+    <input id="askContact" type="email" maxlength="120" autocomplete="email" placeholder="E-Mail für die Antwort (freiwillig)">
+    <button class="open" type="submit">Senden</button>
+    <p class="fine" id="askNote" role="status" aria-live="polite">Wir speichern nur deine Frage und, wenn du willst, deine E-Mail-Adresse, um dir zu antworten. <a href="recht.html#datenschutz">Datenschutz</a></p>
+  </form>
 </div></section>
 </main>
 <div class="dock"><a class="open" href="./">Lumen öffnen</a></div>
 <footer><div class="wrap"><a href="./">Lumen öffnen</a><a href="praesentation.html">Alle Funktionen als Präsentation</a><a href="recht.html">Impressum, Datenschutz, AGB, Widerruf</a></div></footer>
 
+<script src="firebase-config.js"></script>
 <script src="lumen-prices.js"></script>
 <script>
 (function () {
@@ -272,6 +310,51 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
   [1, 2, 3, 4, 5, 6].forEach(function (n) { var b = el('button', String(n)); b.type = 'button'; b.onclick = function () { pick(n); }; people.appendChild(b); });
   pick(1);
   document.addEventListener('lumen-prices', function () { pick(chosen); });
+})();
+</script>
+<script src="lumen-stats.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (window.LumenStats) window.LumenStats.count('info');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+  // Numbers count up once they come into view; times, days and feature rows pop in one after the other.
+  var pops = document.querySelectorAll('.bignums div, .times div, .days span, .rows div, .faq details');
+  Array.prototype.forEach.call(pops, function (el, i) { el.classList.add('pop'); el.style.transitionDelay = ((i % 7) * 70) + 'ms'; });
+  function countUp(b) {
+    var end = Number(b.getAttribute('data-count')), t0 = null;
+    if (calm || !end) { b.textContent = String(end); return; }
+    function step(t) { if (t0 === null) t0 = t; var p = Math.min(1, (t - t0) / 1300); b.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); }
+    b.textContent = '0';
+    requestAnimationFrame(step);
+  }
+  if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(pops, function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      var b = e.target.querySelector && e.target.querySelector('[data-count]');
+      if (b) countUp(b);
+      io.unobserve(e.target);
+    });
+  }, { threshold: .25 });
+  Array.prototype.forEach.call(pops, function (el) { io.observe(el); });
+})();
+(function () {
+  var form = document.getElementById('ask'), note = document.getElementById('askNote');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = document.getElementById('askText').value.trim(), contact = document.getElementById('askContact').value.trim();
+    if (!text || !window.LumenStats) return;
+    var b = form.querySelector('button'); b.disabled = true; b.textContent = 'Wird gesendet …';
+    window.LumenStats.ask({ text: text, contact: contact, page: 'info' }).then(function (ok) {
+      b.disabled = false; b.textContent = 'Senden';
+      if (ok) { form.reset(); note.textContent = 'Danke! Deine Frage ist angekommen.' + (contact ? ' Wir antworten dir per E-Mail.' : ''); }
+      else note.textContent = 'Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.';
+    });
+  });
 })();
 </script>
 <script src="lumen-legal.js"></script>
