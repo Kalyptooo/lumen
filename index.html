@@ -670,6 +670,42 @@ details.more { border-top: .5px solid var(--line); }
 .sendbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sendbtn[disabled] { opacity: .5; }
 
+/* ---------- look 2026-12: colour carries meaning, the main step stands out ---------- */
+:root { --on-brand: #ffffff; --tint-l: 45%; --tint-a: .14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-brand: #000000; --tint-l: 62%; --tint-a: .2; } }
+:root[data-theme="dark"], :root[data-theme="black"] { --on-brand: #000000; --tint-l: 62%; --tint-a: .2; }
+.btn.primary { background: var(--brand); color: var(--on-brand); font-weight: 700; }
+.btn.primary[disabled] { opacity: .45; }
+.card.hero { position: relative; overflow: hidden; gap: 8px; padding: 22px 20px 20px;
+  background: radial-gradient(120% 90% at 0% 0%, hsl(var(--h, 32) 95% var(--tint-l) / var(--tint-a)), transparent 65%), var(--surface); }
+.card.hero .kicker { color: hsl(var(--h, 32) 90% var(--tint-l)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .75rem; }
+.card.hero .title { font-size: 1.625rem; }
+.herobadge { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 6px;
+  background: hsl(var(--h, 32) 95% var(--tint-l) / .22); color: hsl(var(--h, 32) 95% var(--tint-l)); }
+.herobadge svg { width: 26px; height: 26px; stroke-width: 2; }
+.herobadge.glyph svg { width: 34px; height: 34px; }
+.card.myth .title { font-size: 1.375rem; }
+.mythtag { color: hsl(285 80% var(--tint-l)); }
+.seg-item small.ok { display: inline-flex; align-items: center; gap: 3px; color: var(--good); font-weight: 600; }
+.seg-item small.ok svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.seg-item.done { background: color-mix(in srgb, var(--good) 12%, var(--surface)); }
+.seg-item.done i { background: var(--good); }
+.lineitem { gap: 12px; }
+.lineitem .grow { flex: 1; text-align: left; }
+.lineitem small { margin-left: 0; }
+.lineitem small.newtag { color: var(--on-brand); background: var(--brand); border-radius: 999px; padding: 1px 8px; font-weight: 700; font-size: .6875rem; }
+.liicon, .chicon { flex: none; display: grid; place-items: center; color: #fff; background: hsl(var(--h) 80% 52%); }
+.liicon { width: 30px; height: 30px; border-radius: 9px; }
+.lineitem .liicon svg { width: 18px; height: 18px; color: #fff; stroke-width: 2; }
+.chicon { width: 46px; height: 46px; border-radius: 14px; }
+.chicon svg { width: 24px; height: 24px; stroke-width: 2; }
+.choice svg.x { color: var(--muted); }
+.choice .chicon svg { color: #fff; }
+.chnum { font-size: 1.5rem; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+.choice[disabled] .chicon { filter: grayscale(1); opacity: .6; }
+.viewtitle, .brand h1 { letter-spacing: -.02em; }
+.card.factcard { background: radial-gradient(110% 70% at 100% 0%, hsl(var(--h) 85% var(--tint-l) / calc(var(--tint-a) * .8)), transparent 60%), var(--surface); }
+
 /* ---------- device sizes: phone (as above), tablet, computer; phones only upright ---------- */
 .turn { display: none; }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
@@ -677,7 +713,7 @@ details.more { border-top: .5px solid var(--line); }
   .turn svg { width: 48px; height: 48px; color: var(--brand); }
 }
 @media (min-width: 700px) {
-  html { font-size: 106.25%; }
+  html { font-size: 112.5%; }
   .app, .sheet { max-width: 42rem; }
   .main { padding-left: 24px; padding-right: 24px; }
   .card { padding: 24px; }
@@ -1433,6 +1469,14 @@ details.more { border-top: .5px solid var(--line); }
     house: svg('<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'),
     chat: svg('<path d="M20 12.2c0 4-3.6 7.3-8 7.3-1.2 0-2.3-.2-3.3-.6L4 20l1.2-3.7C4.4 15.1 4 13.7 4 12.2 4 8.2 7.6 5 12 5s8 3.2 8 7.2z"/>'),
     send: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+    check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    quiz: svg('<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.2-1.5 2.2v.6"/><circle cx="12" cy="18" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/>'),
+    spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'),
+    repeat: svg('<path d="M4 11a8 8 0 0 1 14-5l2 2M20 4v4h-4M20 13a8 8 0 0 1-14 5l-2-2M4 20v-4h4"/>'),
+    shuffle: svg('<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M13.1 9.6C14.2 7.6 15.4 7 17 7h3M17 4l3 3-3 3M17 14l3 3-3 3"/>'),
+    news: svg('<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/>'),
     plusCircle: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
     share: svg('<path d="M12 3.5v11M8 7.5l4-4 4 4M6 11H5v9.5h14V11h-1"/>'),
     morgen: svg(arc + '<circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>', 'glyph', '40 40'),
@@ -2361,7 +2405,7 @@ details.more { border-top: .5px solid var(--line); }
       return h('button', {
         class: 'seg-item' + (b.done ? ' done' : '') + (active ? ' active' : ''), type: 'button', disabled: b.done,
         'aria-label': b.name + ', ' + state, onclick: function () { S.flow = null; S.pick = b.block; render(); scrollTop(); }
-      }, h('i', { 'aria-hidden': 'true' }), h('span', { text: b.name }), h('small', { text: b.done ? '✓' : (b.unlocked ? '' : b.time) }));
+      }, h('i', { 'aria-hidden': 'true' }), h('span', { text: b.name }), b.done ? h('small', { class: 'ok', html: ICON.check + 'gelesen' }) : h('small', { text: b.unlocked ? 'offen' : 'ab ' + b.time }));
     }));
   }
   function stepCard(step, model) {
@@ -2370,14 +2414,14 @@ details.more { border-top: .5px solid var(--line); }
       const fresh = ids.filter(function (id) { return L.firstQuizPending(S.ls.states[id]); }).length, older = ids.length - fresh;
       const sub = [];
       if (fresh && older) sub.push(fresh + ' zum ersten Mal', older + ' zum Auffrischen');
-      return h('div', { class: 'card hero' }, h('p', { class: 'kicker', text: 'Zuerst' }),
+      return h('div', { class: 'card hero', style: '--h:32' }, herobadge(ICON.quiz), h('p', { class: 'kicker', text: 'Zuerst' }),
         h('h2', { class: 'title', text: 'Wiederholung' }),
         h('p', { class: 'lead', text: (step.count === 1 ? '1 Frage' : step.count + ' Fragen') + (sub.length ? ' · ' + sub.join(', ') : '') }),
         h('div', { class: 'actions' }, btn('Später', 'secondary', function () { S.later.quiz = true; render(); }),
           btn('Starten', 'primary', function () { startQuiz('vortag', 'flow'); }, S.busy)));
     }
     if (step.type === 'catchup') {
-      return h('div', { class: 'card hero' }, h('p', { class: 'kicker', text: 'Offen von den letzten Tagen' }),
+      return h('div', { class: 'card hero', style: '--h:212' }, herobadge(ICON.clock), h('p', { class: 'kicker', text: 'Offen von den letzten Tagen' }),
         h('h2', { class: 'title', text: 'Nachholen' }),
         h('p', { class: 'lead', text: step.count === 1 ? '1 Fakt' : step.count + ' Fakten' }),
         h('div', { class: 'actions' }, btn('Überspringen', 'secondary', function () { S.later.catchup = true; saveDay(today(), { catchupSkipped: true, ts: nowISO() }); render(); }),
@@ -2385,7 +2429,7 @@ details.more { border-top: .5px solid var(--line); }
     }
     if (step.type === 'locked') {
       const b = model.blocks.filter(function (x) { return x.block === step.block; })[0];
-      return h('div', { class: 'card hero' }, h('p', { class: 'kicker', text: 'Als Nächstes' }),
+      return h('div', { class: 'card hero', style: '--h:250' }, herobadge(ICON[step.block] || ICON.clock, step.block in ICON), h('p', { class: 'kicker', text: 'Als Nächstes' }),
         h('h2', { class: 'title', text: L.BLOCK_NAMES[step.block] + ' um ' + step.time }),
         h('p', { class: 'lead', text: b.total === 1 ? '1 neuer Fakt' : b.total + ' neue Fakten' }),
         btn('Jetzt schon lesen', 'secondary', function () {
@@ -2395,15 +2439,17 @@ details.more { border-top: .5px solid var(--line); }
         }));
     }
     if (step.type === 'done') {
-      return h('div', { class: 'card hero' }, h('h2', { class: 'title', text: 'Für heute geschafft' }),
+      return h('div', { class: 'card hero', style: '--h:140' }, herobadge(ICON.trophy), h('h2', { class: 'title', text: 'Für heute geschafft' }),
         h('p', { class: 'lead', text: 'Morgen geht es weiter.' }),
         h('div', { class: 'actions' }, btn('Mehr üben', 'secondary', function () { S.tab = 'practice'; startQuiz('random', 'pflow'); }, S.busy),
           ibtn(ICON.share, 'Freunde einladen', 'secondary', function () { openYou('friends'); })));
     }
-    return h('div', { class: 'card hero' }, h('h2', { class: 'title', text: 'Heute keine neuen Fakten' }),
+    return h('div', { class: 'card hero', style: '--h:200' }, herobadge(ICON.spark), h('h2', { class: 'title', text: 'Heute keine neuen Fakten' }),
       h('p', { class: 'lead', text: 'Die nächste Ladung kommt am Sonntag.' }),
       btn('Zufällig üben', 'primary', function () { S.tab = 'practice'; startQuiz('random', 'pflow'); }, S.busy || !L.learnedCount(S.ls.states)));
   }
+  /* The coloured symbol at the top of the main card: tells at a glance what kind of step it is. */
+  function herobadge(icon, glyph) { return h('span', { class: 'herobadge' + (glyph ? ' glyph' : ''), 'aria-hidden': 'true', html: icon }); }
   function startCatchup() {
     const ids = catchupFacts().map(function (f) { return f.id; });
     if (!ids.length) return;
@@ -2418,7 +2464,7 @@ details.more { border-top: .5px solid var(--line); }
     return [
       h('div', { class: 'flowhead' }, h('span', { text: label }), h('span', { class: 'count', text: pos }),
         flow.kind === 'catchup' ? h('button', { class: 'iconbtn small', type: 'button', html: ICON.close, 'aria-label': 'Für jetzt genug', onclick: function () { S.later.catchup = true; S.flow = null; render(); } }) : null),
-      h('article', { class: 'card', 'data-key': 'read-' + f.id }, factBody(f, S.ls.states[f.id], true),
+      h('article', { class: 'card factcard', style: '--h:' + ((AREA_STYLE[f.area] || [32])[0]), 'data-key': 'read-' + f.id }, factBody(f, S.ls.states[f.id], true),
         h('div', { class: 'actions' },
           btn('Kenn ich schon', 'secondary', function () { readNext(flow, f, true); }),
           btn('Weiter', 'primary', function () { readNext(flow, f, false); })))
@@ -2446,14 +2492,15 @@ details.more { border-top: .5px solid var(--line); }
   }
   function laterList() {
     const pend = pending(), items = [];
-    if (pend.quiz && S.later.quiz) items.push(lineItem('Wiederholung', pend.quiz === 1 ? '1 Frage' : pend.quiz + ' Fragen', function () { startQuiz('vortag', 'flow'); }));
-    if (pend.catchup && (S.later.catchup || dayRec().catchupSkipped) && !(S.flow && S.flow.kind === 'catchup')) items.push(lineItem('Nachholen', pend.catchup === 1 ? '1 Fakt' : pend.catchup + ' Fakten', startCatchup));
+    if (pend.quiz && S.later.quiz) items.push(lineItem('Wiederholung', pend.quiz === 1 ? '1 Frage' : pend.quiz + ' Fragen', function () { startQuiz('vortag', 'flow'); }, ICON.quiz, 32));
+    if (pend.catchup && (S.later.catchup || dayRec().catchupSkipped) && !(S.flow && S.flow.kind === 'catchup')) items.push(lineItem('Nachholen', pend.catchup === 1 ? '1 Fakt' : pend.catchup + ' Fakten', startCatchup, ICON.clock, 212));
     const pick = L.pickNews(S.news, today(), settings().newsSeen);
-    if (pick) items.push(lineItem('Aktuell', pick.isNew ? 'neu' : L.formatDay(pick.stand), openNews));
+    if (pick) items.push(lineItem('Aktuell', pick.isNew ? 'neu' : L.formatDay(pick.stand), openNews, ICON.news, 0));
     return items.length ? h('div', { class: 'under' }, items) : null;
   }
-  function lineItem(label, value, onclick) {
-    return h('button', { class: 'lineitem', type: 'button', onclick: onclick }, h('span', { text: label }), h('small', { text: value }), h('span', { html: ICON.next }));
+  function lineItem(label, value, onclick, icon, hue) {
+    return h('button', { class: 'lineitem', type: 'button', onclick: onclick }, icon ? h('span', { class: 'liicon', style: '--h:' + hue, html: icon }) : null,
+      h('span', { class: 'grow', text: label }), h('small', { class: value === 'neu' ? 'newtag' : null, text: value }), h('span', { html: ICON.next }));
   }
 
   /* ---------- quiz ---------- */
@@ -2587,12 +2634,13 @@ details.more { border-top: .5px solid var(--line); }
     if (S.phase !== 'ready') { root.appendChild(stateCard()); return; }
     if (S.pflow) { append(root, quizCard(S.pflow, 'pflow')); return; }
     const due = refreshIds().length, read = L.learnedCount(S.ls.states);
-    const choice = function (title, sub, onclick, off) {
-      return h('button', { class: 'choice', type: 'button', disabled: off, onclick: onclick }, h('div', {}, h('strong', { text: title }), h('small', { text: sub })), h('span', { html: ICON.next }));
+    const choice = function (title, sub, onclick, off, icon, hue, num) {
+      return h('button', { class: 'choice', type: 'button', disabled: off, onclick: onclick }, h('span', { class: 'chicon', style: '--h:' + hue, html: icon }),
+        h('div', {}, h('strong', { text: title }), h('small', { text: sub })), num ? h('b', { class: 'chnum', text: String(num) }) : null, h('span', { html: ICON.next }));
     };
     append(root, h('div', { class: 'choices' },
-      choice('Fällige auffrischen', due ? (due === 1 ? '1 Fakt ist dran' : due + ' Fakten sind dran') : 'Gerade ist nichts fällig', function () { startQuiz('refresh', 'pflow'); }, !due || S.busy),
-      choice('Zufällig üben', read ? 'Aus allem, was du schon gelesen hast' : 'Sobald du Fakten gelesen hast', function () { startQuiz('random', 'pflow'); }, !read || S.busy)));
+      choice('Fällige auffrischen', due ? (due === 1 ? '1 Fakt ist dran' : due + ' Fakten sind dran') : 'Gerade ist nichts fällig', function () { startQuiz('refresh', 'pflow'); }, !due || S.busy, ICON.repeat, 32, due),
+      choice('Zufällig üben', read ? 'Aus allem, was du schon gelesen hast' : 'Sobald du Fakten gelesen hast', function () { startQuiz('random', 'pflow'); }, !read || S.busy, ICON.shuffle, 265, 0)));
   }
 
   /* ---------- Archiv ---------- */
@@ -3526,7 +3574,7 @@ details.more { border-top: .5px solid var(--line); }
     const m = S.myths && S.myths.days[today()];
     if (!m || !m.claim) return null;
     const open = !!dayRec().myth || S.mythOpen === today();
-    return h('section', { class: 'card myth', 'data-key': 'myth' }, h('p', { class: 'kicker', text: 'Mythos des Tages' }),
+    return h('section', { class: 'card hero myth', style: '--h:285', 'data-key': 'myth' }, herobadge(ICON.spark), h('p', { class: 'kicker', text: 'Mythos des Tages' }),
       h('h2', { class: 'title', text: '„' + m.claim + '“' }),
       open ? [h('p', { class: 'mythtag', text: 'Stimmt nicht.' }), h('p', { class: 'text', text: m.truth })]
         : btn('Stimmt das?', 'secondary', function () { S.mythOpen = today(); saveDay(today(), { myth: true, ts: nowISO() }); render(); }));

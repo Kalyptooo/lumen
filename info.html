@@ -255,15 +255,8 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
 
 <section id="fragen"><div class="wrap">
   <h2>Noch Fragen?</h2>
-  <p class="lead">Schreib uns einfach. Wir antworten so bald wie möglich.</p>
-  <form class="ask" id="ask">
-    <label for="askText" class="sr">Deine Frage</label>
-    <textarea id="askText" rows="4" maxlength="1000" required placeholder="Deine Frage"></textarea>
-    <label for="askContact" class="sr">E-Mail für die Antwort</label>
-    <input id="askContact" type="email" maxlength="120" autocomplete="email" placeholder="E-Mail für die Antwort (freiwillig)">
-    <button class="open" type="submit">Senden</button>
-    <p class="fine" id="askNote" role="status" aria-live="polite">Wir speichern nur deine Frage und, wenn du willst, deine E-Mail-Adresse, um dir zu antworten. <a href="recht.html#datenschutz">Datenschutz</a></p>
-  </form>
+  <p class="lead">Schreib uns einfach, unten rechts ist immer der Chat. Wir antworten meist am selben Tag.</p>
+  <button class="open" type="button" onclick="window.LumenChat && LumenChat.open()">Schreib uns im Chat</button>
 </div></section>
 </main>
 <div class="dock"><a class="open" href="./">Lumen öffnen</a></div>
@@ -341,22 +334,8 @@ header .pill { min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 
   }, { threshold: .25 });
   Array.prototype.forEach.call(pops, function (el) { io.observe(el); });
 })();
-(function () {
-  var form = document.getElementById('ask'), note = document.getElementById('askNote');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = document.getElementById('askText').value.trim(), contact = document.getElementById('askContact').value.trim();
-    if (!text || !window.LumenStats) return;
-    var b = form.querySelector('button'); b.disabled = true; b.textContent = 'Wird gesendet …';
-    window.LumenStats.ask({ text: text, contact: contact, page: 'info' }).then(function (ok) {
-      b.disabled = false; b.textContent = 'Senden';
-      if (ok) { form.reset(); note.textContent = 'Danke! Deine Frage ist angekommen.' + (contact ? ' Wir antworten dir per E-Mail.' : ''); }
-      else note.textContent = 'Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.';
-    });
-  });
-})();
 </script>
+<script src="lumen-chat.js" data-page="info"></script>
 <script src="lumen-legal.js"></script>
 </body>
 </html>

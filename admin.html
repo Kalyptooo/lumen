@@ -231,6 +231,26 @@ details.fold > summary { cursor: pointer; font-weight: 650; font-size: 1.0625rem
 details.fold > summary::after { content: ' ›'; color: var(--muted); }
 details.fold[open] > summary::after { content: ' ⌄'; }
 
+/* ---------- order 2026-12: greeting, key numbers you can tap, to-dos with symbols, shortcuts ---------- */
+.ico { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: hsl(var(--h) 78% 50%); color: #fff; }
+.ico.big { width: 44px; height: 44px; border-radius: 13px; }
+.ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico.big svg { width: 24px; height: 24px; }
+.menu button { justify-content: flex-start; }
+.menu button .grow { flex: 1; }
+.todo { justify-content: flex-start; }
+.todo .grow { flex: 1; min-width: 0; }
+.hello h2 { font-size: 1.5rem; margin: 0; }
+.hello p { margin: 2px 0 0; }
+.kpis.six { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 40rem) { .kpis.six { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 64rem) { .kpis.six { grid-template-columns: repeat(6, 1fr); } }
+.kpi.tap { font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.kpi.tap:active { transform: scale(.97); }
+.quicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.quick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 0; border-radius: 18px; background: var(--surface); color: var(--text); font: inherit; font-size: .8125rem; font-weight: 600; text-align: center; cursor: pointer; }
+.quick:active { transform: scale(.96); }
+
 /* ---------- device sizes: phone, tablet, computer (menu docked at the side); phones only upright ---------- */
 .turn { display: none; }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
@@ -285,6 +305,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
       if (v === null || v === undefined || v === false) return;
       if (k === 'class') el.className = v;
       else if (k === 'text') el.textContent = v;
+      else if (k === 'html') el.innerHTML = v;
       else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
       else if (k === 'value' || k === 'disabled' || k === 'checked') el[k] = v;
       else el.setAttribute(k, v === true ? '' : v);
@@ -793,7 +814,7 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
             return [g[0] ? h('p', { class: 'group', text: g[0] }) : null].concat(g[1].map(function (key) {
               const label = TABS.filter(function (x) { return x[0] === key; })[0][1];
               return h('button', { type: 'button', 'aria-current': S.tab === key ? 'page' : null, onclick: function () { S.tab = key; S.sel = null; S.billForm = null; S.menu = false; setHash(); render(); window.scrollTo(0, 0); } },
-                h('span', { text: label }), key === 'reports' && open ? h('span', { class: 'count', text: String(open) }) : null,
+                ico(key), h('span', { class: 'grow', text: label }), key === 'reports' && open ? h('span', { class: 'count', text: String(open) }) : null,
                 key === 'chat' && unreadChats() ? h('span', { class: 'count', text: String(unreadChats()) }) : null);
             }));
           }),
@@ -826,7 +847,28 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
       btn(F.busy ? 'Einen Moment …' : 'Anmelden', 'primary', signIn, F.busy),
       h('p', { class: 'hint', text: 'Dasselbe Konto wie auf der Lernseite. Ein Konto anlegen oder das Passwort zurücksetzen geht dort.' }));
   }
-  function kpi(value, label) { return h('div', { class: 'kpi' }, h('b', { text: String(value) }), h('span', { text: label })); }
+  function kpi(value, label, fn) { return h(fn ? 'button' : 'div', { class: 'kpi' + (fn ? ' tap' : ''), type: fn ? 'button' : null, onclick: fn || null }, h('b', { text: String(value) }), h('span', { text: label })); }
+  /* Coloured symbols (iOS-settings style): the same symbol and colour for a topic everywhere on this page. */
+  const IC = {
+    overview: [210, '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+    traffic: [190, '<path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/>'],
+    chat: [140, '<path d="M20 12.2c0 4-3.6 7.3-8 7.3-1.2 0-2.3-.2-3.3-.6L4 20l1.2-3.7C4.4 15.1 4 13.7 4 12.2 4 8.2 7.6 5 12 5s8 3.2 8 7.2z"/>'],
+    people: [230, '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>'],
+    families: [28, '<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],
+    money: [150, '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.2a3.2 3.2 0 1 0 0 5.6M8.3 11h5.2M8.3 13h5.2"/>'],
+    facts: [265, '<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>'],
+    reports: [0, '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
+    settings: [220, '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'],
+    system: [200, '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>'],
+    unlock: [32, '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'],
+    clock: [32, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    away: [285, '<path d="M12 20a8 8 0 1 1 7.5-10.8M20 4v5h-5"/>'],
+    send: [210, '<path d="M12 19V5M6 11l6-6 6 6"/>']
+  };
+  function ico(key, big) {
+    const d = IC[key] || IC.overview;
+    return h('span', { class: 'ico' + (big ? ' big' : ''), style: '--h:' + d[0], 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24">' + d[1] + '</svg>' });
+  }
 
   /* ---------- last online, in words ---------- */
   function seenText(r) {
@@ -1066,28 +1108,42 @@ html.docked .wrap { margin-left: 17rem; margin-right: auto; max-width: 72rem; pa
     const idle = rows.filter(function (r) { return r.invited && r.lastSeen && r.lastSeen < week; });
     const go = function (tab, uid) { return function () { S.tab = tab; S.sel = uid || null; S.billForm = null; setHash(); render(); window.scrollTo(0, 0); }; };
     const todo = [];
-    const item = function (title, text, label, fn) {
-      todo.push(h('div', { class: 'todo' }, h('div', {}, h('strong', { text: title }), text ? h('div', { class: 'hint', text: text }) : null), label ? btn(label, 'secondary small', fn) : null));
+    const item = function (icon, title, text, label, fn) {
+      todo.push(h('div', { class: 'todo' }, ico(icon), h('div', { class: 'grow' }, h('strong', { text: title }), text ? h('div', { class: 'hint', text: text }) : null), label ? btn(label, 'secondary small', fn) : null));
     };
+    if (unreadChats()) item('chat', unreadChats() + (unreadChats() === 1 ? ' neue Nachricht' : ' neue Nachrichten'), 'Von Personen in der App oder über die Website', 'Antworten', go('chat'));
     ppl.filter(function (r) { return r.todo; }).sort(peopleOrder('access')).forEach(function (r) {
-      item(r.name || r.email, r.a.state === 'trialOver' ? 'Gratis-Zeit vorbei, wartet auf Freischaltung' : r.left.text, r.a.state === 'trialOver' ? 'Freischalten' : 'Zahlung prüfen', go('people', r.uid));
+      item(r.a.state === 'trialOver' ? 'unlock' : 'money', r.name || r.email, r.a.state === 'trialOver' ? 'Gratis-Zeit vorbei, wartet auf Freischaltung' : r.left.text, r.a.state === 'trialOver' ? 'Freischalten' : 'Zahlung prüfen', go('people', r.uid));
     });
     ppl.filter(function (r) { return r.a.state === 'trial' && r.a.hoursLeft <= 24; }).forEach(function (r) {
-      item(r.name || r.email, 'Gratis-Zeit endet bald: ' + r.left.text, 'Öffnen', go('people', r.uid));
+      item('clock', r.name || r.email, 'Gratis-Zeit endet bald: ' + r.left.text, 'Öffnen', go('people', r.uid));
     });
-    if (unreadChats()) item(unreadChats() + (unreadChats() === 1 ? ' neue Nachricht' : ' neue Nachrichten'), 'Von Personen in der App oder über die Website', 'Antworten', go('chat'));
-    if (open) item(open + ' offene Fehlermeldung' + (open === 1 ? '' : 'en'), 'Von Personen in der App gemeldet', 'Ansehen', go('reports'));
+    if (open) item('reports', open + ' offene Fehlermeldung' + (open === 1 ? '' : 'en'), 'Von Personen in der App gemeldet', 'Ansehen', go('reports'));
     const ua = usageAssess();
-    if (ua && ua.verdict.level !== 'ok') item(ua.verdict.title, 'Auslastung der kostenlosen Grenzen', 'Ansehen', go('system'));
-    if (m.lastDate && m.lastDate < addDays(t, 14)) item('Fakten-Vorrat reicht nur bis ' + fmtDay(m.lastDate), 'Die Wochenaufgabe füllt sonntags auf.', 'Ansehen', go('system'));
-    if (idle.length) item('Länger als eine Woche nicht da', idle.map(function (r) { return r.name || r.email; }).join(', '), 'Mitteilung schicken', function () { openCompose(idle.map(function (r) { return r.uid; }), 'länger als eine Woche nicht da'); });
+    if (ua && ua.verdict.level !== 'ok') item('system', ua.verdict.title, 'Auslastung der kostenlosen Grenzen', 'Ansehen', go('system'));
+    if (m.lastDate && m.lastDate < addDays(t, 14)) item('facts', 'Fakten-Vorrat reicht nur bis ' + fmtDay(m.lastDate), 'Die Wochenaufgabe füllt sonntags auf.', 'Ansehen', go('system'));
+    if (idle.length) item('away', 'Länger als eine Woche nicht da', idle.map(function (r) { return r.name || r.email; }).join(', '), 'Mitteilung schicken', function () { openCompose(idle.map(function (r) { return r.uid; }), 'länger als eine Woche nicht da'); });
+    loadStats();
+    const views = S.stats && S.stats[t] ? ['app', 'info', 'recht', 'praesentation'].reduce(function (n, k) { return n + (Number(S.stats[t][k]) || 0); }, 0) : 0;
+    const hour = Number(new Intl.DateTimeFormat('de-AT', { timeZone: 'Europe/Vienna', hour: 'numeric', hour12: false }).format(new Date()));
+    const hello = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
+    const quick = function (icon, label, fn) { return h('button', { class: 'quick', type: 'button', onclick: fn }, ico(icon, true), h('span', { text: label })); };
     return [
-      h('div', { class: 'card' }, h('h2', { text: 'Zu erledigen' }), todo.length ? todo : h('p', { class: 'muted', text: 'Nichts offen. Alles im grünen Bereich.' })),
-      h('div', { class: 'kpis' },
-        kpi(rows.filter(function (r) { return r.invited; }).length, 'Personen mit Zugang'),
-        kpi(activeToday + ' / ' + active7, 'aktiv heute / in 7 Tagen'),
-        kpi(B.euro(monthly), 'Einnahmen pro Monat'),
-        kpi(m.lastDate ? fmtDay(m.lastDate) : '–', 'Fakten-Vorrat bis')),
+      h('div', { class: 'hello' }, h('h2', { text: hello + (S.user && S.user.displayName ? ', ' + S.user.displayName.split(' ')[0] : '') + '.' }),
+        h('p', { class: 'muted', text: todo.length ? (todo.length === 1 ? 'Eine Sache wartet auf dich.' : todo.length + ' Sachen warten auf dich.') : 'Nichts offen. Alles im grünen Bereich.' })),
+      h('div', { class: 'kpis six' },
+        kpi(activeToday + ' / ' + active7, 'aktiv heute / in 7 Tagen', go('traffic')),
+        kpi(rows.filter(function (r) { return r.invited; }).length, 'Personen mit Zugang', go('people')),
+        kpi(B.euro(monthly), 'Einnahmen pro Monat', go('money')),
+        kpi(views, 'Seitenaufrufe heute', go('traffic')),
+        kpi(unreadChats(), 'ungelesene Nachrichten', go('chat')),
+        kpi(m.lastDate ? fmtDay(m.lastDate) : '–', 'Fakten-Vorrat bis', go('facts'))),
+      todo.length ? h('div', { class: 'card' }, h('h2', { text: 'Zu erledigen' }), todo) : null,
+      h('div', { class: 'quicks' },
+        quick('send', 'Mitteilung an alle', function () { openCompose(personRows().map(function (r) { return r.uid; }), 'alle'); }),
+        quick('chat', 'Nachrichten', go('chat')),
+        quick('people', 'Personen', go('people')),
+        quick('facts', 'Fakten', go('facts'))),
       h('div', { class: 'card' }, h('h2', { text: 'Aktive Personen, letzte 14 Tage' }),
         h('div', { class: 'chart', role: 'img', 'aria-label': 'Aktive Personen pro Tag' }, days.map(function (d, i) {
           return h('div', { class: 'col', title: fmtDay(d) + ': ' + perDay[i] },
