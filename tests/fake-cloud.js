@@ -112,6 +112,17 @@
       if (!b || !b.learning) return;
       Object.keys(b.learning).forEach(function (k) { store['data/users/' + UID + '/' + k] = b.learning[k]; });
       if (b.digest) store['digest/' + UID] = b.digest;
+      // A friend circle with two people, to see "Deine Leute" in the preview.
+      const vt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna' }).format(new Date());
+      const vy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna' }).format(new Date(Date.now() - 86400000));
+      const mon = (function () { const d = new Date(vt + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+      store['circles/TESTRUND'] = { name: 'WG', owner: 'other-2', createdAt: new Date().toISOString() };
+      store['circles/TESTRUND/people/other-2'] = { name: 'Anna', streak: 12, best: 20, week: 9, weekOf: mon, weekDays: [3, 2, 0, 4, 0, 0, 0], learned: 140, sure: 61, pct: 86, strongest: 'geld', lastDay: vt,
+        today: { day: vt, read: 5, done: 3, of: 3, quiz: true }, updatedAt: new Date().toISOString() };
+      store['circles/TESTRUND/people/other-3'] = { name: 'Ben', streak: 4, best: 9, week: 4, weekOf: mon, weekDays: [2, 2, 0, 0, 0, 0, 0], learned: 55, sure: 12, pct: 71, strongest: 'tech', lastDay: vy,
+        today: { day: vy, read: 4, done: 2, of: 3, quiz: true }, updatedAt: new Date(Date.now() - 86400000).toISOString() };
+      const sk = 'data/users/' + UID + '/settings', st = store[sk] || {};
+      store[sk] = Object.assign({}, st, { circles: ['TESTRUND'] });
       store['seeded'] = true;
       save();
     }).catch(function () {});
