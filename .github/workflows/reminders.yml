@@ -10,6 +10,9 @@ jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Every step counts its database operations (tools/count-ops.mjs); the last step reports them for the admin page.
+    env:
+      NODE_OPTIONS: --import ./tools/count-ops.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +28,11 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
       # Once an hour: how much of the free limits Lumen uses (admin page, tab "Auslastung"). Never blocks the reminders.
       - run: node tools/usage-report.mjs
+        continue-on-error: true
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      - if: always()
+        run: node tools/count-ops.mjs flush
         continue-on-error: true
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
