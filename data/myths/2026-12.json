@@ -1,0 +1,76 @@
+{
+  "month": "2026-12",
+  "days": {
+    "2026-12-08": {
+      "claim": "Wir nutzen nur zehn Prozent unseres Gehirns.",
+      "truth": "Messungen der Hirnaktivität zeigen, dass praktisch alle Bereiche des Gehirns eine Aufgabe haben und im Lauf eines Tages aktiv sind, auch im Schlaf. Schon ein kleiner Schaden an einer einzigen Stelle hat spürbare Folgen. Ungenutzte Reserven von neunzig Prozent gibt es nicht.",
+      "area": "natur"
+    },
+    "2026-12-09": {
+      "claim": "Die Chinesische Mauer sieht man mit freiem Auge vom Weltall aus.",
+      "truth": "Die Mauer ist zwar sehr lang, aber meist nur wenige Meter breit und ähnlich gefärbt wie die Landschaft rundherum. Astronauten berichten, dass sie aus der Umlaufbahn mit freiem Auge praktisch nicht zu erkennen ist. Große Städte oder beleuchtete Straßen bei Nacht fallen viel eher auf.",
+      "area": "kultur"
+    },
+    "2026-12-10": {
+      "claim": "Ein Blitz schlägt nie zweimal an derselben Stelle ein.",
+      "truth": "Hohe, frei stehende Punkte werden sogar besonders oft getroffen, weil der Blitz dort den kürzesten Weg zum Boden findet. Das Empire State Building in New York bekommt jedes Jahr rund zwanzig Einschläge ab. Deshalb haben hohe Gebäude Blitzableiter.",
+      "area": "natur"
+    },
+    "2026-12-11": {
+      "claim": "Zucker macht Kinder hyperaktiv.",
+      "truth": "In Studien, bei denen weder Kinder noch Eltern wussten, ob es Zucker oder Süßstoff gab, zeigte sich kein Unterschied im Verhalten. Der Eindruck entsteht eher durch aufregende Anlässe wie Geburtstagsfeiern und durch die Erwartung der Erwachsenen. Gesund ist viel Zucker trotzdem nicht.",
+      "area": "gesundheit"
+    },
+    "2026-12-12": {
+      "claim": "Fledermäuse sind blind.",
+      "truth": "Alle Fledermausarten können sehen, manche sogar recht gut. Viele orientieren sich zusätzlich mit Ultraschall: Sie rufen und hören am Echo, wo Hindernisse und Beute sind. Flughunde, die großen Verwandten, verlassen sich vor allem auf ihre Augen und ihre Nase.",
+      "area": "natur"
+    },
+    "2026-12-13": {
+      "claim": "Goldfische haben nur ein Gedächtnis von drei Sekunden.",
+      "truth": "Versuche zeigen, dass sich Goldfische Dinge über Wochen und Monate merken, etwa Fütterungszeiten, Farben oder Töne. Man kann sie sogar darauf trainieren, auf ein bestimmtes Signal hin zu einer Stelle im Becken zu schwimmen, um Futter zu bekommen.",
+      "area": "natur"
+    },
+    "2026-12-14": {
+      "claim": "Haare und Nägel wachsen nach dem Tod weiter.",
+      "truth": "Nach dem Tod trocknet die Haut aus und zieht sich zusammen. Dadurch ragen Haare und Nägel etwas weiter heraus und wirken länger. Wachsen können sie nicht mehr, denn dafür bräuchte es Zellteilung, und die hört ohne Blutkreislauf und Sauerstoff auf.",
+      "area": "gesundheit"
+    },
+    "2026-12-15": {
+      "claim": "Nach dem Rasieren wachsen Haare dicker und dunkler nach.",
+      "truth": "Rasieren schneidet das Haar nur an der Hautoberfläche ab, die Haarwurzel bleibt gleich. Die stumpfe Schnittkante fühlt sich gröber an und wirkt dunkler, weil das neue Stück noch nicht von der Sonne ausgebleicht ist. Dicke, Farbe und Wachstum ändern sich dadurch nicht.",
+      "area": "gesundheit"
+    },
+    "2026-12-16": {
+      "claim": "Im Winter verliert man die meiste Körperwärme über den Kopf.",
+      "truth": "Der Kopf gibt etwa so viel Wärme ab wie jede andere unbedeckte Körperstelle gleicher Größe. Der Irrtum stammt aus einem alten Versuch, bei dem die Teilnehmer warm angezogen waren und nur der Kopf frei blieb. Eine Mütze hilft trotzdem, wenn der Rest schon eingepackt ist.",
+      "area": "gesundheit"
+    },
+    "2026-12-17": {
+      "claim": "Stiere werden durch die Farbe Rot wütend.",
+      "truth": "Rinder können Rot und Grün kaum unterscheiden. Was den Stier in der Arena reizt, ist die schnelle Bewegung des Tuchs, nicht seine Farbe. Ein ruhig hängendes rotes Tuch lässt ihn kalt, ein hektisch geschwenktes blaues Tuch würde ihn genauso zum Angriff bringen.",
+      "area": "natur"
+    },
+    "2026-12-18": {
+      "claim": "Napoleon war besonders klein.",
+      "truth": "Napoleon war etwa 1,68 bis 1,70 Meter groß und damit für seine Zeit durchschnittlich. Der Irrtum entstand durch die Umrechnung alter französischer Maße, die größer waren als englische, und durch britische Spottbilder. Sein Spitzname „der kleine Korporal“ war liebevoll gemeint.",
+      "area": "geschichte"
+    },
+    "2026-12-19": {
+      "claim": "Der Mensch hat genau fünf Sinne.",
+      "truth": "Neben Sehen, Hören, Riechen, Schmecken und Tasten haben wir weitere Sinne: den Gleichgewichtssinn, das Temperaturempfinden, den Schmerzsinn und das Gespür dafür, wo unsere Arme und Beine gerade sind. Je nach Zählweise kommen Fachleute auf deutlich mehr als fünf Sinne.",
+      "area": "denken"
+    },
+    "2026-12-20": {
+      "claim": "Verschluckter Kaugummi bleibt sieben Jahre im Magen.",
+      "truth": "Kaugummi wird zwar nicht verdaut, wandert aber wie andere unverdauliche Reste durch Magen und Darm und wird nach wenigen Tagen ausgeschieden. Nur sehr viel Kaugummi auf einmal kann bei kleinen Kindern zu Problemen führen. Ein einzelner verschluckter Kaugummi ist harmlos.",
+      "area": "gesundheit"
+    },
+    "2026-12-21": {
+      "claim": "Die Menschen im Mittelalter glaubten, die Erde sei eine Scheibe.",
+      "truth": "Gebildete Menschen wussten schon seit der Antike, dass die Erde eine Kugel ist. Griechische Gelehrte hatten sogar ihren Umfang recht genau berechnet, und mittelalterliche Gelehrte übernahmen das. Die Vorstellung vom Scheiben-Glauben stammt vor allem aus Büchern des 19. Jahrhunderts.",
+      "area": "geschichte"
+    }
+  },
+  "updatedAt": "2026-12-08T10:01:16.660Z"
+}
