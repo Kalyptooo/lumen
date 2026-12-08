@@ -724,6 +724,53 @@ export function checkDays(db, weights) {
 
 /* ---------- Kommandozeile ---------- */
 
+/* ---------- Mythos des Tages: data/myths/<YYYY-MM>.json = { month, days: { date: { claim, truth, area } } } ---------- */
+export function validateMyth(m, known) {
+  const errors = [];
+  if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(String(m.date || ''))) errors.push('date fehlt oder ist kein Datum');
+  const claim = String((m && m.claim) || '').trim(), truth = String((m && m.truth) || '').trim();
+  if (claim.length < 10 || claim.length > 110) errors.push('claim: 10 bis 110 Zeichen (der verbreitete Irrtum als Aussage)');
+  const n = wordCount(truth);
+  if (n < 25 || n > 70) errors.push(`truth: 25 bis 70 Wörter, hat ${n}`);
+  if (m && m.area && !AREA_KEYS.includes(m.area)) errors.push('area unbekannt: ' + m.area);
+  if (EMOJI.test(claim + truth)) errors.push('keine Emojis');
+  for (const k of known || []) if (k && similar(k, claim)) { errors.push('ähnlicher Mythos gab es schon: ' + k); break; }
+  return errors;
+}
+export function mythsCommand(dbDir, today, file) {
+  const dir = path.join(dbDir, 'myths');
+  const docs = {};
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (/^\d{4}-\d{2}\.json$/.test(f)) docs[f.slice(0, 7)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const has = (d) => !!(docs[d.slice(0, 7)] && docs[d.slice(0, 7)].days && docs[d.slice(0, 7)].days[d]);
+  const known = Object.values(docs).flatMap((doc) => Object.values(doc.days || {}).map((x) => x.claim));
+  const missing = [];
+  for (let i = 0; i <= 28; i += 1) { const d = new Date(Date.parse(today + 'T12:00:00Z') + i * 86400000).toISOString().slice(0, 10); if (!has(d)) missing.push(d); }
+  if (!file) return { ok: true, text: missing.length ? `MYTHEN FEHLEN für ${missing.length} Tage: ${missing.join(', ')}` : 'MYTHEN: Vorrat reicht 28 Tage.' };
+  if (!fs.existsSync(file)) return { ok: false, text: file + ' fehlt.' };
+  let list;
+  try { list = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return { ok: false, text: file + ' ist kein gültiges JSON: ' + e.message }; }
+  if (!Array.isArray(list)) return { ok: false, text: 'Erwartet ein JSON-Array von { date, claim, truth, area }.' };
+  const errors = [];
+  const seen = known.slice();
+  list.forEach((m, i) => {
+    const e = validateMyth(m, seen);
+    if (m && m.date && has(m.date)) e.push('für ' + m.date + ' gibt es schon einen Mythos');
+    if (m && m.date && m.date < today) e.push('Datum liegt in der Vergangenheit');
+    e.forEach((x) => errors.push(`FEHLER  Mythos ${i + 1} (${(m && m.date) || '?'}): ${x}`));
+    if (m && m.claim) seen.push(m.claim);
+  });
+  if (errors.length) return { ok: false, text: errors.concat([errors.length + ' Fehler: Es wurde nichts geschrieben.']).join(String.fromCharCode(10)) };
+  for (const m of list) {
+    const month = m.date.slice(0, 7);
+    docs[month] = docs[month] || { month, days: {} };
+    docs[month].days[m.date] = { claim: m.claim.trim(), truth: m.truth.trim(), area: m.area || '' };
+    docs[month].updatedAt = new Date().toISOString();
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  for (const month of new Set(list.map((m) => m.date.slice(0, 7)))) writeJson(path.join(dir, month + '.json'), docs[month]);
+  return { ok: true, text: `OK: ${list.length} Mythen gespeichert in ${dir}. Danach committen und pushen (git add data).` };
+}
+
 function main(argv) {
   const cmd = argv[0];
   const opt = {};
@@ -752,6 +799,11 @@ function main(argv) {
     report(res);
     console.log(res.errors.length ? `${res.errors.length} Fehler` : 'OK');
     return res.errors.length ? 1 : 0;
+  }
+  if (cmd === 'myths') {
+    const res = mythsCommand(dbDir, today, rest[0]);
+    console.log(res.text);
+    return res.ok ? 0 : 1;
   }
   if (cmd === 'correct' || cmd === 'retire') {
     const id = rest[0];
@@ -891,7 +943,7 @@ function main(argv) {
     console.log(`Protokollwert: newsDate=${plan.today}`);
     return 0;
   }
-  console.log('Befehle: today | status | build | checkfact | correct | retire | overrides | news | apply | check');
+  console.log('Befehle: today | status | build | checkfact | correct | retire | overrides | news | myths | apply | check');
   return 1;
 }
 
