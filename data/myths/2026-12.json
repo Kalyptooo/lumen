@@ -70,7 +70,57 @@
       "claim": "Die Menschen im Mittelalter glaubten, die Erde sei eine Scheibe.",
       "truth": "Gebildete Menschen wussten schon seit der Antike, dass die Erde eine Kugel ist. Griechische Gelehrte hatten sogar ihren Umfang recht genau berechnet, und mittelalterliche Gelehrte übernahmen das. Die Vorstellung vom Scheiben-Glauben stammt vor allem aus Büchern des 19. Jahrhunderts.",
       "area": "geschichte"
+    },
+    "2026-12-22": {
+      "claim": "Von Kälte allein bekommt man eine Erkältung.",
+      "truth": "Erkältungen werden durch Viren ausgelöst, nicht durch Kälte selbst. Im Winter halten wir uns aber öfter in Räumen nah beieinander auf, und trockene Heizungsluft kann die Schleimhäute reizen. Kälte kann Viren günstigere Bedingungen verschaffen, ist aber nicht die Ursache.",
+      "area": "gesundheit"
+    },
+    "2026-12-23": {
+      "claim": "Blitze schlagen nie zweimal an derselben Stelle ein.",
+      "truth": "Blitze treffen hohe, spitze und gut leitende Objekte immer wieder. Das Empire State Building wird im Schnitt mehrmals pro Jahr getroffen. Der Irrtum entstand, weil ein Blitz selten genau dieselbe Stelle zweimal kurz hintereinander trifft und der Spruch beruhigend klingt.",
+      "area": "natur"
+    },
+    "2026-12-24": {
+      "claim": "Die Chinesische Mauer ist mit bloßem Auge vom Mond aus sichtbar.",
+      "truth": "Die Mauer ist zwar sehr lang, aber nur wenige Meter breit und hat fast die Farbe ihrer Umgebung. Vom Mond aus ist sie nicht erkennbar, und selbst aus der Erdumlaufbahn nur schwer. Der Mythos wurde schon vor der Raumfahrt in Büchern verbreitet.",
+      "area": "kultur"
+    },
+    "2026-12-25": {
+      "claim": "Das Blut in den Venen ist blau.",
+      "truth": "Menschliches Blut ist immer rot, mit Sauerstoff hellrot, ohne Sauerstoff dunkelrot. Venen erscheinen durch die Haut bläulich, weil Haut und Gewebe das Licht unterschiedlich zurückwerfen: Rotes Licht dringt tiefer ein, blaues wird eher zurückgeworfen.",
+      "area": "natur"
+    },
+    "2026-12-26": {
+      "claim": "Linkshirnige und rechtshirnige Menschen unterscheiden sich in ihrer Persönlichkeit.",
+      "truth": "Zwar sind einige Funktionen wie Sprache überwiegend in einer Hirnhälfte angesiedelt, doch beide Hälften arbeiten eng zusammen. Studien fanden keine Belege für Menschen, die dauerhaft nur mit einer Seite denken. Der Mythos entstand aus vereinfachten Deutungen der Split-Brain-Forschung.",
+      "area": "denken"
+    },
+    "2026-12-27": {
+      "claim": "Spinat enthält besonders viel Eisen.",
+      "truth": "Spinat enthält mit etwa drei Milligramm je 100 Gramm nicht ungewöhnlich viel Eisen, und der Körper nimmt es nur schlecht auf. Der Mythos geht auf einen alten Kommafehler und die Comicfigur Popeye zurück. Hülsenfrüchte und Fleisch enthalten mehr.",
+      "area": "natur"
+    },
+    "2026-12-28": {
+      "claim": "Fingerknacken führt zu Arthrose.",
+      "truth": "Das Knacken entsteht durch Gasbläschen in der Gelenkflüssigkeit. Untersuchungen fanden keinen Zusammenhang mit Arthrose. Ein Arzt hat dies sogar im Selbstversuch über Jahrzehnte an einer Hand gezeigt. Schmerzen oder Schwellungen sollte man trotzdem ärztlich abklären lassen.",
+      "area": "gesundheit"
+    },
+    "2026-12-29": {
+      "claim": "Im Schlaf verschluckt man im Jahr acht Spinnen.",
+      "truth": "Spinnen meiden schlafende Menschen, weil Atmung und Herzschlag sie als Gefahr erscheinen lassen. Es gibt keinen belegten Fall dieser Art. Die Behauptung wurde vermutlich als Beispiel für leichtgläubig verbreitete Fakten erfunden und hält sich seit Jahrzehnten.",
+      "area": "natur"
+    },
+    "2026-12-30": {
+      "claim": "Die Rückseite des Mondes ist immer dunkel.",
+      "truth": "Der Mond zeigt der Erde stets dieselbe Seite, doch er dreht sich dabei um sich selbst. Die abgewandte Seite erhält genauso viel Sonnenlicht wie die uns zugewandte. Sie heißt deshalb besser erdabgewandte Seite, nicht dunkle Seite.",
+      "area": "natur"
+    },
+    "2026-12-31": {
+      "claim": "Mit Alkohol wird einem warm.",
+      "truth": "Alkohol weitet die Blutgefäße der Haut, sodass sich Wärme außen angenehm anfühlt. Der Körper verliert dadurch aber Wärme und kühlt aus. Wer bei Kälte Alkohol trinkt, erhöht deshalb das Risiko einer Unterkühlung. Das Gefühl der Wärme täuscht also.",
+      "area": "natur"
     }
   },
-  "updatedAt": "2026-12-08T10:01:16.660Z"
+  "updatedAt": "2026-12-20T10:16:35.096Z"
 }

@@ -1,0 +1,91 @@
+{
+  "month": "2027-01",
+  "days": {
+    "2027-01-01": {
+      "claim": "Silvester ist weltweit am selben Zeitpunkt.",
+      "truth": "Das neue Jahr beginnt nacheinander in jeder Zeitzone, etwa in Neuseeland viele Stunden vor Österreich. Auch gilt nicht überall derselbe Kalender: Manche Kulturen feiern ihren Jahreswechsel an anderen Tagen, etwa das chinesische Neujahr im Jänner oder Februar.",
+      "area": "kultur"
+    },
+    "2027-01-02": {
+      "claim": "Wer Kreuzworträtsel löst, bleibt im Alter geistig fit.",
+      "truth": "Rätsel trainieren vor allem die Fähigkeit, Rätsel zu lösen. Studien zeigen keinen sicheren Schutz vor Gedächtnisabbau. Besser belegt sind Bewegung, soziale Kontakte und neue Lernerfahrungen, die verschiedene Hirnbereiche fordern.",
+      "area": "denken"
+    },
+    "2027-01-03": {
+      "claim": "Man kann Haare durch häufiges Schneiden schneller wachsen lassen.",
+      "truth": "Haare wachsen aus der Haarwurzel in der Kopfhaut, nicht an der Spitze. Schneiden verändert daher die Wachstumsgeschwindigkeit nicht. Es entfernt nur gespaltene Spitzen, sodass das Haar gesünder und dichter wirkt. Das beobachtete Wachstum kommt deshalb von der Optik.",
+      "area": "natur"
+    },
+    "2027-01-04": {
+      "claim": "Lemminge stürzen sich massenhaft in den Tod.",
+      "truth": "Lemminge begehen keinen Massenselbstmord. Bei starker Vermehrung wandern sie auf der Suche nach Nahrung, und manche ertrinken beim Überqueren von Gewässern. Der Mythos wurde durch einen Disney-Film von 1958 verbreitet, in dem man die Tiere über eine Klippe trieb.",
+      "area": "natur"
+    },
+    "2027-01-05": {
+      "claim": "Kolumbus musste beweisen, dass die Erde keine Scheibe ist.",
+      "truth": "Dass die Erde eine Kugel ist, war Gebildeten seit der Antike bekannt, schon Eratosthenes schätzte ihren Umfang. Kolumbus' Streit mit Gelehrten betraf die Größe der Erde. Er unterschätzte sie und glaubte, Asien sei viel näher. Das Scheibenbild wurde erst im 19. Jahrhundert populär.",
+      "area": "geschichte"
+    },
+    "2027-01-06": {
+      "claim": "Vollmond macht Menschen unruhig und führt zu mehr Unfällen.",
+      "truth": "Mehrere große Auswertungen von Notaufnahmen, Geburten und Verbrechen zeigten keinen Zusammenhang mit dem Mond. Der Glaube hält sich, weil man sich an auffällige Vollmondnächte besser erinnert als an gewöhnliche Nächte ohne Besonderheiten.",
+      "area": "natur"
+    },
+    "2027-01-07": {
+      "claim": "Eine vom Hochhaus fallende Münze kann Menschen töten.",
+      "truth": "Eine Münze erreicht wegen ihres Luftwiderstands nur eine begrenzte Geschwindigkeit und flattert dabei. Sie kann ein Stich oder ein blauer Fleck verursachen, ist aber nicht tödlich. Der Mythos wird oft über das Empire State Building erzählt.",
+      "area": "natur"
+    },
+    "2027-01-08": {
+      "claim": "Die Eskimos haben hundert Wörter für Schnee.",
+      "truth": "Die Inuit-Sprachen bilden Wörter durch Anhängen von Silben, sodass sich viele Formen ergeben. Das heißt nicht, dass es hundert verschiedene Begriffe gibt. Auch das Deutsche kennt viele Wörter wie Pulverschnee, Neuschnee oder Matsch. Der Mythos wurde durch Übertreibungen verbreitet.",
+      "area": "kultur"
+    },
+    "2027-01-09": {
+      "claim": "Menschen sind entweder Lerntypen für Sehen, Hören oder Anfassen.",
+      "truth": "Zahlreiche Studien fanden keinen Vorteil, wenn Inhalte dem vermuteten Lerntyp angepasst werden. Menschen lernen besser, wenn Inhalte zum Stoff passen und verschiedene Zugänge kombiniert werden. Der Mythos klingt plausibel und hält sich deshalb in Schule und Beruf.",
+      "area": "denken"
+    },
+    "2027-01-10": {
+      "claim": "Straußenvögel stecken bei Gefahr den Kopf in den Sand.",
+      "truth": "Strauße legen sich bei Gefahr oft flach auf den Boden und strecken den Hals aus. Aus der Ferne sieht es aus, als hätten sie den Kopf im Sand. Zum Fressen picken sie Steinchen auf und drehen die Eier im Nest, auch dabei senken sie den Kopf. Verstecken wollen sie sich nicht.",
+      "area": "natur"
+    },
+    "2027-01-11": {
+      "claim": "Im Mittelalter wurden massenhaft Hexen verbrannt.",
+      "truth": "Die großen Hexenverfolgungen fanden vor allem in der Frühen Neuzeit statt, etwa zwischen dem 16. und 17. Jahrhundert. Im Hochmittelalter gab es wenige Prozesse. Der Irrtum hält sich, weil das Mittelalter als dunkle Zeit gilt, in der alles Schlimme geschah.",
+      "area": "geschichte"
+    },
+    "2027-01-12": {
+      "claim": "Chamäleons ändern ihre Farbe, um sich der Umgebung anzupassen.",
+      "truth": "Chamäleons ändern die Farbe vor allem bei Stimmungen, Temperatur und zur Kommunikation, etwa bei Revierkämpfen oder Balz. Für die Tarnung dient meist ihre Grundfärbung. Der Wechsel entsteht durch Veränderung winziger Kristalle in der Haut, nicht durch Anpassung an Hintergrundfarbe.",
+      "area": "natur"
+    },
+    "2027-01-13": {
+      "claim": "Beim Haareschneiden wird das Haar dicker nachwachsen.",
+      "truth": "Die Dicke eines Haares bestimmt die Haarwurzel, nicht das Schneiden. Abgeschnittene Haare haben eine stumpfe Kante und fühlen sich daher kurz borstiger an. Mit der Zeit wird die Spitze wieder dünner. Rasieren ändert weder Dichte noch Dicke der nachwachsenden Haare.",
+      "area": "natur"
+    },
+    "2027-01-14": {
+      "claim": "Albert Einstein war in Mathematik schlecht.",
+      "truth": "Einstein beherrschte Mathematik schon als Jugendlicher sehr gut und lernte früh Analysis. Die Geschichte stammt wohl aus einem Missverständnis über das Schweizer Notensystem, in dem sich die Bedeutung der Noten später umkehrte. Er musste aber Prüfungen in anderen Fächern wiederholen.",
+      "area": "kultur"
+    },
+    "2027-01-15": {
+      "claim": "Das Wasser im Abfluss dreht sich auf der Nordhalbkugel immer rechts herum.",
+      "truth": "Die Erddrehung ist für die Drehrichtung in Waschbecken viel zu schwach. Entscheidend sind Form des Beckens, Reste von Bewegung im Wasser und der Ablauf. Nur bei großräumigen Wetterlagen wie Tiefdruckgebieten wirkt die Erddrehung spürbar.",
+      "area": "natur"
+    },
+    "2027-01-16": {
+      "claim": "Die Wikinger trugen Helme mit Hörnern.",
+      "truth": "Archäologische Funde zeigen keine Hörnerhelme bei den Wikingern. Sie trugen schlichte Helme, die im Kampf zweckmäßiger waren. Das Bild stammt aus Kostümen einer Wagner-Oper im 19. Jahrhundert und prägt bis heute Filme und Karnevalskostüme.",
+      "area": "geschichte"
+    },
+    "2027-01-17": {
+      "claim": "Kamele speichern Wasser in ihren Höckern.",
+      "truth": "Die Höcker bestehen aus Fettgewebe und dienen als Energiespeicher, nicht als Wassertank. Kamele überstehen lange Trockenzeiten, weil sie wenig Wasser verlieren, ihre Körpertemperatur schwanken lassen und beim Trinken in kurzer Zeit sehr viel aufnehmen können.",
+      "area": "natur"
+    }
+  },
+  "updatedAt": "2026-12-20T10:16:35.096Z"
+}
