@@ -85,7 +85,42 @@
       "claim": "Kamele speichern Wasser in ihren Höckern.",
       "truth": "Die Höcker bestehen aus Fettgewebe und dienen als Energiespeicher, nicht als Wassertank. Kamele überstehen lange Trockenzeiten, weil sie wenig Wasser verlieren, ihre Körpertemperatur schwanken lassen und beim Trinken in kurzer Zeit sehr viel aufnehmen können.",
       "area": "natur"
+    },
+    "2027-01-18": {
+      "claim": "Die Zunge hat getrennte Zonen für süß, sauer, salzig und bitter.",
+      "truth": "Alle Grundgeschmäcker lassen sich auf der ganzen Zunge wahrnehmen, mit nur leicht unterschiedlicher Empfindlichkeit. Die bekannte Zungenkarte beruht auf einer falsch gedeuteten Arbeit aus dem frühen 20. Jahrhundert, die über Jahrzehnte in Lehrbüchern wiederholt wurde. Geschmacksknospen sitzen an vielen Stellen von Zunge und Gaumen.",
+      "area": "natur"
+    },
+    "2027-01-19": {
+      "claim": "Im Sommer ist es warm, weil die Erde der Sonne näher ist.",
+      "truth": "Die Jahreszeiten entstehen durch die Neigung der Erdachse, nicht durch den Abstand zur Sonne. Im Sommer fallen die Strahlen steiler ein und die Tage sind länger. Auf der Nordhalbkugel ist die Erde im Jänner der Sonne sogar am nächsten. Der Irrtum klingt plausibel, weil Nähe zu einer Wärmequelle im Alltag tatsächlich wärmer macht.",
+      "area": "natur"
+    },
+    "2027-01-20": {
+      "claim": "Marie Antoinette sagte: Dann sollen sie doch Kuchen essen.",
+      "truth": "Für diesen Satz gibt es keinen Beleg bei Marie Antoinette. Ein ähnlicher Satz taucht schon in Rousseaus Bekenntnissen auf, die er schrieb, als sie noch ein Kind war und in Österreich lebte. Der Satz wurde der verhassten Königin später zugeschrieben, weil er gut zum Bild einer weltfremden Herrscherin passte.",
+      "area": "geschichte"
+    },
+    "2027-01-21": {
+      "claim": "Der Mensch stammt vom Schimpansen ab.",
+      "truth": "Menschen und Schimpansen haben gemeinsame Vorfahren, die vor mehreren Millionen Jahren lebten. Danach gingen die beiden Linien getrennte Wege. Der Schimpanse ist also kein Vorfahr, sondern ein enger Verwandter, wie ein Cousin und kein Großelternteil. Der Irrtum entsteht, weil Entwicklungsbilder oft als Reihe vom Affen zum Menschen dargestellt werden.",
+      "area": "natur"
+    },
+    "2027-01-22": {
+      "claim": "Elefanten haben große Angst vor Mäusen.",
+      "truth": "Es gibt keinen Beleg, dass Elefanten sich vor Mäusen fürchten. Tiere reagieren auf plötzliche, unbekannte Bewegungen oft mit Vorsicht, das gilt aber für viele Reize. Die Geschichte verbreitete sich durch Cartoons und Erzählungen und wurde nie durch Beobachtung gestützt. In der Natur beachten Elefanten Mäuse meist nicht.",
+      "area": "natur"
+    },
+    "2027-01-23": {
+      "claim": "Alte Kirchenfenster sind unten dicker, weil Glas langsam fließt.",
+      "truth": "Glas ist ein fester Stoff und fließt bei Raumtemperatur nicht in messbarer Zeit. Die ungleichmäßige Dicke alter Scheiben stammt aus dem Herstellungsverfahren, bei dem das Glas als gedrehte Scheibe entstand und ungleich dick wurde. Die dickere Seite setzte man oft nach unten ein, weil das stabiler wirkte.",
+      "area": "erklaert"
+    },
+    "2027-01-24": {
+      "claim": "Haie bekommen keinen Krebs.",
+      "truth": "Auch Haie können Tumore entwickeln, dies wurde in Studien und bei Untersuchungen von Tieren nachgewiesen. Der Mythos wurde durch ein Buch aus den 1990er Jahren verbreitet und dann von Anbietern von Haiknorpel-Präparaten genutzt. Wirksamkeit gegen Krebs haben diese Mittel nicht belegt.",
+      "area": "natur"
     }
   },
-  "updatedAt": "2026-12-20T10:16:35.096Z"
+  "updatedAt": "2026-12-27T10:13:43.367Z"
 }
